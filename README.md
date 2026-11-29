@@ -45,6 +45,7 @@ Requiere Node 26 y npm. Si usas nvm, `nvm install` toma la versión del proyecto
 npm ci        # instala dependencias
 npm start     # servidor de desarrollo en http://localhost:4200
 npm test      # pruebas con Vitest
+npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en plantillas
 npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
