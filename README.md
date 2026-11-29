@@ -1,59 +1,53 @@
-# WifiCdmx
+# Wi-Fi CDMX
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Mapa de los puntos de Wi-Fi gratuito de la Ciudad de México, con filtro por alcaldía,
+una recomendación por cercanía y densidad que explica por qué se recomienda cada sitio,
+y favoritos guardados en Firestore.
 
-## Development server
+## Reto y alcance
 
-To start a local development server, run:
+Reto técnico, mini-proyecto «Mapa Wi-Fi CDMX + recomendación». La tarea principal de
+la app es una: **encontrar un punto conveniente cerca de un lugar y entender por qué se
+recomienda.**
 
-```bash
-ng serve
-```
+- **Toque elegido:** un score simple por proximidad, con explicación legible. El
+  clustering del mapa y la lista ordenada lo apoyan.
+- **Persistencia:** favoritos en Firestore, con autenticación anónima de Firebase.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Lo que hace la app:
 
-## Code scaffolding
+- **Mapa:** puntos y grupos de toda la ciudad, filtrables por alcaldía.
+- **Recomendación:** lista ordenada por una puntuación simple de cercanía y densidad,
+  medida desde tu ubicación o desde el centro de una alcaldía, con una razón legible.
+- **Favoritos:** se guardan en este navegador mediante la sesión anónima.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+**Supuestos:**
 
-```bash
-ng generate component component-name
-```
+- Las distancias son en línea recta, no rutas.
+- Un sitio agrupa los puntos de acceso que comparten la misma coordenada.
+- La recomendación usa solo cercanía y densidad. Los datos no miden velocidad ni
+  disponibilidad.
+- La ubicación es opcional. Sin ella, las distancias se miden desde el centro de la
+  alcaldía elegida.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+La interfaz sigue [DISENO.md](DISENO.md); las reglas de trabajo, [CLAUDE.md](CLAUDE.md).
 
-```bash
-ng generate --help
-```
+**Datos:** [Puntos de acceso WiFi en la CDMX](https://datos.cdmx.gob.mx/en/dataset/puntos-de-acceso-wifi-en-la-cdmx),
+de la Agencia Digital de Innovación Pública (ADIP), actualizado el 8 de septiembre
+de 2025. Datos: ADIP · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) ·
+modificados.
 
-## Building
+## Instalación, ejecución y despliegue
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+Requiere Node 26 y npm. Si usas nvm, `nvm install` toma la versión del proyecto.
 
 ```bash
-ng e2e
+npm ci        # instala dependencias
+npm start     # servidor de desarrollo en http://localhost:4200
+npm test      # pruebas con Vitest
+npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Uso de IA
 
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+El registro de cómo se usó la IA está en [NOTAS_IA.md](NOTAS_IA.md).
