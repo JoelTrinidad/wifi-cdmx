@@ -22,20 +22,10 @@ h2 {
   }
 }
 
-h3 {
-  margin: 0 0 var(--espacio-2);
+.filtro-total {
+  margin: 0;
 }
 
-.conteos {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--espacio-3);
-    padding-block: var(--espacio-2);
-    border-bottom: 1px solid var(--vidrio-borde);
-  }
+.filtro-quitar {
+  align-self: flex-start;
 }

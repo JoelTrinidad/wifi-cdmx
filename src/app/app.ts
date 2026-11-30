@@ -11,8 +11,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { FiltroStore } from './core/filtro/filtro.store';
 import { aGeoJson, limitesDe } from './core/wifi/geojson';
-import { WifiStore } from './core/wifi/wifi.store';
 import { BarraSuperior } from './shared/ui/barra-superior/barra-superior';
 import { EstadoPanel } from './shared/ui/estado-panel/estado-panel';
 import { Mapa } from './shared/ui/mapa/mapa';
@@ -34,10 +34,10 @@ export class App {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
-  private readonly datos = inject(WifiStore);
+  private readonly filtro = inject(FiltroStore);
 
-  protected readonly puntos = computed(() => aGeoJson(this.datos.sitios()));
-  protected readonly limites = computed(() => limitesDe(this.datos.sitios()));
+  protected readonly puntos = computed(() => aGeoJson(this.filtro.visibles()));
+  protected readonly limites = computed(() => limitesDe(this.filtro.visibles()));
 
   constructor() {
     // Solo las navegaciones de la barra y de la navegación inferior llevan la marca

@@ -11,21 +11,21 @@
     <app-estado-panel tipo="vacio" [conAccion]="false" />
   }
   @case ('listo') {
+    <app-selector-alcaldia
+      [alcaldias]="datos.conteos()"
+      [valor]="filtro.alcaldia()"
+      (cambio)="filtro.elegir($event)"
+    />
+    <p class="filtro-total secundario" role="status">{{ totalFiltrado() }}</p>
+    @if (filtro.alcaldia()) {
+      <button type="button" class="filtro-quitar boton" (click)="verTodaLaCiudad()">
+        Ver toda la ciudad
+      </button>
+    }
     <app-datos-resumen
       [sitios]="datos.sitios().length"
       [alcaldias]="datos.conteos().length"
       [fecha]="datos.fecha() ?? ''"
     />
-    <section aria-labelledby="titulo-conteos">
-      <h3 id="titulo-conteos" class="titulo">Sitios por alcaldía</h3>
-      <ul class="conteos secundario">
-        @for (conteo of datos.conteos(); track conteo.alcaldia) {
-          <li>
-            <span>{{ conteo.nombre }}</span>&ngsp;
-            <span>{{ conteo.sitios.toLocaleString('es-MX') }}</span>
-          </li>
-        }
-      </ul>
-    </section>
   }
 }

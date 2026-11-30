@@ -2,6 +2,7 @@
   @for (seccion of secciones; track seccion.ruta) {
     <a
       [routerLink]="seccion.ruta"
+      queryParamsHandling="preserve"
       [state]="{ enfocarPanel: true }"
       routerLinkActive="activa"
       ariaCurrentWhenActive="page"

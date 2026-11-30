@@ -1,0 +1,9 @@
+<label class="secundario" [for]="id">Alcaldía</label>
+<select #control [id]="id" (change)="elegir(control.value)">
+  <option value="" [selected]="valor() === null">Todas las alcaldías</option>
+  @for (opcion of alcaldias(); track opcion.alcaldia) {
+    <option [value]="opcion.alcaldia" [selected]="opcion.alcaldia === valor()">
+      {{ opcion.nombre }}
+    </option>
+  }
+</select>

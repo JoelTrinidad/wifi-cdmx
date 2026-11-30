@@ -95,7 +95,7 @@ src/
 │   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
 │   │                        # área del mapa y navegación inferior
 │   ├── app.routes.ts        # Rutas con carga diferida
-│   ├── core/wifi/           # Contrato de datos, validación, repositorio y store
+│   ├── core/                # wifi/: contrato, validación, repositorio y store; filtro/
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
 │   └── shared/ui/           # Presentación: barra, navegación, estados, resumen y mapa
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
@@ -181,6 +181,9 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
 - **`WifiStore`** los carga una sola vez con la Resource API y expone con signals el
   estado (cargando, error, vacío o listo), los sitios y los conteos por alcaldía. Permite
   reintentar si la carga falla.
+- **`FiltroStore`:** la alcaldía elegida vive en la URL (`?alcaldia=iztapalapa`), así que
+  atrás, recargar y compartir el enlace la conservan, y se mantiene al cambiar de sección.
+  El mapa recibe solo los sitios filtrados y se encuadra en ellos.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
   (`role="alert"`) y mensaje de lista vacía (`role="status"`).
 
@@ -210,6 +213,7 @@ recibe los puntos y el encuadre por inputs.
 - El paquete inicial no incluye MapLibre; se descarga cuando el navegador queda libre.
 - La lista de datos y el panel no esperan al mapa.
 - El agrupado ocurre en el worker de MapLibre, fuera del hilo de la interfaz.
+- Filtrar solo reemplaza los datos de la fuente; el mapa no se vuelve a crear.
 
 ## Accesibilidad
 
