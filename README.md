@@ -4,6 +4,8 @@ Mapa de los puntos de Wi-Fi gratuito de la Ciudad de México, con filtro por alc
 una recomendación por cercanía y densidad que explica por qué se recomienda cada sitio,
 y favoritos guardados en Firestore.
 
+**App publicada:** <https://wifi-cdmx-a50b8.web.app>
+
 ## Reto y alcance
 
 Reto técnico, mini-proyecto «Mapa Wi-Fi CDMX + recomendación». La tarea principal de
@@ -118,7 +120,22 @@ devuelve `index.html`, así que recargar en `/recomendacion` funciona. La caché
 ## Arquitectura y dependencias
 
 La base es Angular 22 con componentes standalone, sin zone.js y con signals, en
-TypeScript estricto.
+TypeScript estricto. No hay backend propio: la app es estática y solo escribe en
+Firestore.
+
+```mermaid
+flowchart LR
+  xlsx["data/raw/wifi.xlsx"] -->|tools/etl| json["public/data/*.json"]
+  json --> wifi["WifiRepository"]
+  firestore[("Firestore")] <--> favoritos["FavoritosRepository"]
+  wifi --> stores["Stores con signals (core/)"]
+  favoritos <--> stores
+  navegador["Geolocalización"] --> stores
+  stores --> vistas["features/: una por ruta"]
+  stores --> shell["Shell"]
+  vistas --> ui["shared/ui/"]
+  shell --> mapa["app-mapa: MapLibre y OpenFreeMap"]
+```
 
 ```text
 src/
@@ -210,6 +227,10 @@ sesión anónima. El contrato está en
 El resto de los datos del sitio sale de `sites.json`. La alcaldía y la coordenada
 permiten reconocer un favorito cuyo sitio ya no esté en los datos.
 
+**Consultas e índices:** la app lee completa la subcolección de la sesión y la ordena en
+memoria, así que no necesita índices compuestos. Las reglas se resumen en
+[Seguridad y validaciones](#seguridad-y-validaciones).
+
 ## Estado y navegación
 
 | Ruta             | Vista         | Título del documento       |
@@ -287,6 +308,25 @@ avisa qué marcador se pulsó.
 5. **Firestore Lite con sesión anónima:** guardar favoritos no pide registro. La versión
    «lite» pesa menos y no encola escrituras sin conexión: fallan y la app puede avisar.
 
+## Escalabilidad y mantenimiento
+
+- **Separación de capas:** una vista nueva es una carpeta en `features/` y una ruta; la
+  lógica compartida va en `core/` y la presentación en `shared/ui/`.
+- **Más datos:** hoy los sitios se descargan una vez (menos de 200 kB con gzip) y se
+  filtran en memoria. Si crecieran varias veces, el siguiente paso sería partir el
+  archivo por alcaldía o servir teselas vectoriales, y calcular la densidad en el ETL.
+- **Cambiar de proveedor:** la base está detrás de `AlmacenFavoritos`, el mapa detrás de
+  `MapaActivo` y la geolocalización se inyecta. Cambiar uno es escribir otro adaptador;
+  en la base, además, sus reglas.
+- **Ajustar la puntuación:** los pesos y umbrales viven en funciones puras con pruebas
+  ([`score.ts`](src/app/core/recomendacion/score.ts)). Si cambian, también hay que
+  actualizar el texto «¿Cómo se ordena?» y este README.
+- **Actualizar los datos:** reemplazar `wifi.xlsx`, correr `npm run etl`, revisar el
+  reporte y desplegar. El id sale de la coordenada, así que un favorito se conserva
+  mientras la suya no cambie.
+- **Mantenimiento:** la CI revisa lint, formato, pruebas, build y reglas en cada pull
+  request, y `.nvmrc` fija la versión de Node.
+
 ## Seguridad y validaciones
 
 - **Datos externos:** `sites.json`, `meta.json` y los documentos de Firestore se validan
@@ -301,7 +341,14 @@ avisa qué marcador se pulsó.
   mapa base recibe las peticiones de la zona que se ve.
 - **Credenciales:** la configuración web de Firebase identifica al proyecto y llega al
   navegador de cualquiera; no da permisos. El acceso lo limitan las reglas. El repo no
-  contiene credenciales de servidor.
+  contiene credenciales de servidor, y `.gitignore` excluye `.env` y las cuentas de
+  servicio.
+- **Entradas:** la alcaldía de la URL se compara con el catálogo, la coordenada del
+  navegador se valida y los rótulos del mapa se escriben como texto, nunca como HTML.
+- **Dependencias:** al 30 de noviembre de 2026, `npm audit --omit=dev` reporta avisos
+  altos por `@grpc/grpc-js`, que usa la versión para Node de Firestore incluida en
+  `firebase`. No forma parte de lo que se compila para el navegador, y la corrección que
+  propone npm es volver a una versión mayor anterior, así que no se aplicó.
 
 ## Rendimiento
 
@@ -313,6 +360,12 @@ avisa qué marcador se pulsó.
 - Filtrar solo reemplaza los datos de la fuente; el mapa no se vuelve a crear.
 - La densidad se calcula solo para los candidatos y descarta por recuadro antes de medir
   distancias. La lista se pagina de 10 en 10.
+- Con los datos completos, ordenar los resultados tomó menos de 100 ms en el peor caso
+  probado (en Node, en una computadora; no se midió en un teléfono).
+- La compilación de producción carga al inicio unos 80 kB comprimidos. MapLibre suma
+  unos 254 kB que llegan después.
+- Los dos JSON se piden en paralelo y una sola vez; los favoritos se leen una vez por
+  carga de la app. La caché de Hosting se describe en el despliegue.
 
 ## Accesibilidad
 
@@ -348,7 +401,70 @@ Meta: WCAG 2.2 AA.
   quitan las transiciones.
 - **Idioma:** el documento declara `lang="es-MX"`.
 - **Lint:** revisa las reglas de accesibilidad de angular-eslint en las plantillas.
+- **Revisión con axe-core** (reglas WCAG 2.2 AA y buenas prácticas) de las tres vistas y
+  sus estados a 1280, 360 y 320 px: solo quedó señalado que los marcadores de sitios muy
+  juntos se enciman; la lista ofrece la misma acción. El contraste sobre la foto, que la
+  herramienta no puede medir, está calculado en [DISENO.md](DISENO.md).
 
 ## Uso de IA
 
-El registro de cómo se usó la IA está en [NOTAS_IA.md](NOTAS_IA.md).
+Coordiné y supervisé el proyecto: definí el alcance y las reglas de trabajo, orienté el
+diseño con referencias que busqué y ajustes que propuse, revisé cada cambio y tomé las
+decisiones. Claude me ayudó a planear, a dar forma a la maqueta y a generar código;
+Claude Code en VS Code, a revisar los cambios antes de aceptarlos. Los commits, los
+merges y el despliegue los hice a mano. El detalle está en [NOTAS_IA.md](NOTAS_IA.md).
+
+- **En qué apoyó y por qué:** recomendó un reto, que contrasté con mi propia evaluación
+  de los proyectos antes de decidir, y apoyó con el plan, la maqueta, las pruebas, el
+  código, la documentación y los mensajes de commit, para dedicar el tiempo disponible a
+  decidir y verificar.
+- **Heurística de recomendación:** es una función pura, sin modelo de lenguaje:
+  `100 × (0.6 × cercanía + 0.4 × densidad)` sobre los sitios a menos de 1 km, con una
+  razón armada con umbrales fijos. Así cada explicación se puede comprobar con los datos
+  ([cómo se puntúa](#reto-y-alcance)).
+- **Qué se aceptó:** el JSON estático validado, los adaptadores para el mapa y Firestore,
+  Firestore Lite con sesión anónima y los cambios optimistas que se revierten si fallan.
+- **Qué se corrigió o reescribió:** el README sin pendientes, los comentarios según la
+  guía de Google, pruebas que no distinguían el caso que decían probar, mensajes de
+  commit que no describían el cambio y fallas de interfaz vistas en el navegador: textos
+  que alargaban la página en móvil, avisos fuera de la vista y el foco perdido al
+  reintentar.
+- **Riesgos y mitigación:** APIs inventadas o de versiones viejas (se comprobaron contra
+  `node_modules`); código aceptado sin entenderlo (pasos pequeños con TDD y revisión del
+  cambio); rendimiento (agrupación nativa y carga diferida); seguridad (reglas probadas y
+  sin credenciales de servidor); sesgo (más puntos de acceso suben la puntuación aunque
+  no garantizan mejor servicio, así que los textos solo hablan de cercanía y densidad).
+- **Prompts y enfoque:** reglas fijas en [CLAUDE.md](CLAUDE.md) y la interfaz en
+  [DISENO.md](DISENO.md). Cada petición seguía el mismo ciclo: plan, prueba en rojo,
+  implementación, comprobaciones y propuesta de commit. Buena parte del código llegó en
+  paquetes de pasos que se revisaron y aplicaron a mano, un commit a la vez.
+- **Lecciones:** dar reglas y diseño como contexto redujo retrabajo; las pruebas no
+  sustituyen revisar la app en pantalla, y la documentación se desfasa si no se revisa
+  contra el código. Las mejoras siguientes están abajo.
+
+## Limitaciones y siguientes pasos
+
+**Limitaciones**
+
+- Los datos son una foto del 8 de septiembre de 2025: no dicen si un punto funciona hoy
+  ni qué velocidad tiene.
+- Las distancias son en línea recta. Con una alcaldía elegida se miden desde su centro, y
+  fuera del radio de 1 km no hay recomendaciones.
+- Los pesos y umbrales de la puntuación son una decisión propia, sin validar con
+  personas usuarias.
+- Los favoritos dependen de la sesión anónima: no pasan a otro dispositivo y se pierden
+  al borrar los datos del navegador.
+- Sin App Check, cualquiera puede crear sesiones anónimas: las reglas limitan quién y qué
+  escribe, no cuánto.
+- La app necesita conexión, y el mapa base depende de OpenFreeMap.
+- Los adaptadores de MapLibre y Firebase no tienen pruebas unitarias, y no hay pruebas
+  de extremo a extremo automatizadas.
+
+**Siguientes pasos**, en orden:
+
+1. Activar App Check.
+2. Automatizar en la CI el recorrido principal y la revisión de accesibilidad.
+3. Probar con personas y con lector de pantalla, y ajustar la puntuación.
+4. Calcular la densidad en el ETL para aligerar los teléfonos modestos.
+5. Vincular una cuenta para conservar favoritos entre dispositivos.
+6. Buscar por dirección y filtrar por programa.
