@@ -1,5 +1,11 @@
 @use 'medios' as *;
 
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
 h2 {
   margin: 0;
 
@@ -14,4 +20,12 @@ h2 {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+}
+
+.filtro-total {
+  margin: 0;
+}
+
+.filtro-quitar {
+  align-self: flex-start;
 }

@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+p {
+  margin: 0 0 var(--espacio-3);
+}
+
+.filas {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.fila {
+  height: 4.5rem;
+  border-radius: var(--radio-tarjeta);
+  background: var(--hueso);
+  animation: latido 1.4s ease-in-out infinite alternate;
+}
+
+// Con movimiento reducido, los estilos globales detienen la animación.
+@keyframes latido {
+  to {
+    opacity: 0.5;
+  }
+}

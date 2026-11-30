@@ -1,0 +1,6 @@
+<p class="secundario" role="status">{{ texto() }}</p>
+<div class="filas" aria-busy="true">
+  @for (i of indices(); track i) {
+    <div class="fila" aria-hidden="true"></div>
+  }
+</div>

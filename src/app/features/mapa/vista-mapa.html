@@ -1,1 +1,31 @@
 <h2 class="titular" tabindex="-1">Wi-Fi gratuito, cerca de donde estés.</h2>
+
+@switch (datos.estado()) {
+  @case ('cargando') {
+    <app-esqueleto-lista texto="Cargando sitios…" [filas]="4" />
+  }
+  @case ('error') {
+    <app-estado-panel tipo="error-datos" (accion)="datos.reintentar()" />
+  }
+  @case ('vacio') {
+    <app-estado-panel tipo="vacio" [conAccion]="false" />
+  }
+  @case ('listo') {
+    <app-selector-alcaldia
+      [alcaldias]="datos.conteos()"
+      [valor]="filtro.alcaldia()"
+      (cambio)="filtro.elegir($event)"
+    />
+    <p class="filtro-total secundario" role="status">{{ totalFiltrado() }}</p>
+    @if (filtro.alcaldia()) {
+      <button type="button" class="filtro-quitar boton" (click)="verTodaLaCiudad()">
+        Ver toda la ciudad
+      </button>
+    }
+    <app-datos-resumen
+      [sitios]="datos.sitios().length"
+      [alcaldias]="datos.conteos().length"
+      [fecha]="datos.fecha() ?? ''"
+    />
+  }
+}

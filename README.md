@@ -95,9 +95,9 @@ src/
 │   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
 │   │                        # área del mapa y navegación inferior
 │   ├── app.routes.ts        # Rutas con carga diferida
-│   ├── core/wifi/           # Contrato de datos que comparten la app y el ETL
+│   ├── core/                # wifi/: contrato, validación, repositorio y store; filtro/
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
-│   └── shared/ui/           # Componentes de presentación: barra-superior, nav-inferior
+│   └── shared/ui/           # Presentación: barra, navegación, estados, resumen y mapa
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
 └── styles/_medios.scss      # Punto de corte compartido por todos los estilos
 tools/etl/                   # ETL en Node: del XLSX oficial al JSON estático
@@ -113,7 +113,7 @@ public/data/                 # Salida del ETL: sites.json y meta.json
 - **Estilos:** los comunes son globales. Así cada componente solo lleva lo suyo y queda
   dentro del presupuesto de estilos por componente.
 
-Dependencias de desarrollo principales:
+Dependencias principales:
 
 | Dependencia                                | Para qué                                                |
 | ------------------------------------------ | ------------------------------------------------------- |
@@ -122,6 +122,7 @@ Dependencias de desarrollo principales:
 | Prettier                                   | Formato                                                 |
 | firebase-tools                             | Despliegue en Firebase Hosting                          |
 | read-excel-file                            | Lectura del XLSX oficial en el ETL                      |
+| maplibre-gl                                | Mapa vectorial con agrupación de puntos                 |
 | @types/node                                | Tipos de Node para `tools/`                             |
 
 ## Modelo de datos
@@ -172,6 +173,47 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
 - **Carga diferida:** cada vista se carga con `loadComponent` en su propio fragmento.
 - **Foco:** al cambiar de sección desde la barra o la navegación inferior, el foco va al
   `h2` de la vista nueva. La carga inicial y las navegaciones por código no lo mueven.
+
+**Datos y estado:** los componentes solo conocen los stores.
+
+- **`WifiRepository`** lee `sites.json` y `meta.json` y los valida en tiempo de ejecución
+  antes de entregarlos.
+- **`WifiStore`** los carga una sola vez con la Resource API y expone con signals el
+  estado (cargando, error, vacío o listo), los sitios y los conteos por alcaldía. Permite
+  reintentar si la carga falla.
+- **`FiltroStore`:** la alcaldía elegida vive en la URL (`?alcaldia=iztapalapa`), así que
+  atrás, recargar y compartir el enlace la conservan, y se mantiene al cambiar de sección.
+  El mapa recibe solo los sitios filtrados y se encuadra en ellos.
+- **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
+  (`role="alert"`) y mensaje de lista vacía (`role="status"`).
+
+**Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell y
+recibe los puntos y el encuadre por inputs.
+
+- La librería queda detrás de la interfaz `MapaActivo`; las pruebas usan un motor falso y
+  solo [el adaptador](src/app/shared/ui/mapa/maplibre.ts) conoce MapLibre.
+- Los puntos entran como una fuente GeoJSON con agrupación nativa. Pulsar un grupo acerca
+  el mapa; pulsar un punto muestra programa, alcaldía y puntos de acceso.
+- El mapa base es de [OpenFreeMap](https://openfreemap.org), con datos de OpenStreetMap.
+  La atribución queda visible sobre el mapa.
+
+## Decisiones técnicas
+
+1. **JSON estático en lugar de consultar el portal o Firestore:** los datos cambian poco,
+   la app carga sin cuotas de lectura y el ETL valida antes de publicar.
+2. **MapLibre con agrupación nativa:** dibuja 27,486 sitios en el lienzo sin crear un
+   elemento del DOM por punto.
+3. **Mapa cargado con `@defer`:** la librería, su hoja de estilos y su worker quedan fuera
+   del paquete inicial.
+4. **Adaptador para el mapa:** permite probar el comportamiento sin WebGL y cambiar de
+   librería tocando un archivo.
+
+## Rendimiento
+
+- El paquete inicial no incluye MapLibre; se descarga cuando el navegador queda libre.
+- La lista de datos y el panel no esperan al mapa.
+- El agrupado ocurre en el worker de MapLibre, fuera del hilo de la interfaz.
+- Filtrar solo reemplaza los datos de la fuente; el mapa no se vuelve a crear.
 
 ## Accesibilidad
 

@@ -7,7 +7,18 @@
     <router-outlet />
   </main>
 
-  <div class="shell__mapa area-mapa" aria-hidden="true"></div>
+  <div class="shell__mapa area-mapa">
+    <!-- MapLibre es pesado: se descarga cuando el navegador queda libre. -->
+    @defer (on idle) {
+      <app-mapa [puntos]="puntos()" [limites]="limites()" />
+    } @placeholder {
+      <p class="area-mapa__espera" role="status">Cargando mapa…</p>
+    } @loading {
+      <p class="area-mapa__espera" role="status">Cargando mapa…</p>
+    } @error {
+      <app-estado-panel class="area-mapa__aviso" tipo="error-mapa" (accion)="recargarPagina()" />
+    }
+  </div>
 
   <app-nav-inferior class="shell__nav" />
 </div>

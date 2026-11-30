@@ -86,7 +86,9 @@
 
 .shell__mapa {
   grid-area: mapa;
+  display: grid;
   min-height: 0;
+  overflow: hidden;
   border-radius: var(--radio-tarjeta);
   background: var(--mapa-fondo);
 
@@ -94,6 +96,17 @@
   @media #{$movil} {
     flex: 1 1 10rem;
   }
+}
+
+.area-mapa__espera {
+  place-self: center;
+  margin: 0;
+  color: var(--barra-texto);
+}
+
+.area-mapa__aviso {
+  align-self: start;
+  background: var(--vidrio-solido);
 }
 
 .shell__nav {

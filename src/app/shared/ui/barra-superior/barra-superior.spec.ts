@@ -52,4 +52,15 @@ describe('BarraSuperior', () => {
     const activos = [...raiz.querySelectorAll('nav a[aria-current="page"]')];
     expect(activos.map((a) => a.textContent?.trim())).toEqual(['Recomendación']);
   });
+
+  it('conserva el filtro al cambiar de sección', async () => {
+    const raiz = await crearBarra('/mapa?alcaldia=coyoacan');
+
+    const destinos = [...raiz.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
+    expect(destinos).toEqual([
+      '/mapa?alcaldia=coyoacan',
+      '/recomendacion?alcaldia=coyoacan',
+      '/favoritos?alcaldia=coyoacan',
+    ]);
+  });
 });
