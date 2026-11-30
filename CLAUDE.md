@@ -68,8 +68,13 @@ cuesta mucho para lo que suma.
    y validaciones; Rendimiento; Accesibilidad; Uso de IA (5 a 8 puntos: apoyo y
    motivo, aceptado y reescrito, riesgos y mitigación, resumen de prompts,
    lecciones); Limitaciones y siguientes pasos.
-10. Los comentarios del código explican el porqué; sin referencias a documentos,
-    secciones, etapas ni trabajo futuro.
+10. Comentarios (guía de TypeScript de Google, a la que remite la de Angular):
+    - JSDoc (`/** */`) en los exports de nivel superior y en miembros cuyo propósito
+      no sea evidente; antes del decorador.
+    - `//` para detalles de implementación; en varias líneas, un `//` por línea.
+    - Explica el porqué, restricciones o casos límite; no repitas nombres ni tipos.
+    - `@param` y `@returns` solo si agregan información, sin `{tipos}`.
+    - Sin referencias a documentos, secciones, etapas ni trabajo futuro.
 
 ## Commits
 
