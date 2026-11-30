@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { DATASET_PARA_RECOMENDAR } from '../../core/recomendacion/recomendacion.fixtures';
+import { RecomendacionStore } from '../../core/recomendacion/recomendacion.store';
 import type { WifiDataset } from '../../core/wifi/wifi-dataset';
 import { WifiRepository } from '../../core/wifi/wifi.repository';
 import { VistaRecomendacion } from './vista-recomendacion';
@@ -117,5 +118,51 @@ describe('VistaRecomendacion', () => {
     expect(raiz.querySelector('[role="alert"]')?.textContent).toContain(
       'No pudimos cargar los datos',
     );
+  });
+
+  it('en móvil permite pasar de la lista al mapa', async () => {
+    const { fixture, raiz } = await crear();
+    expect(raiz.classList).not.toContain('ver-mapa');
+
+    raiz.querySelector<HTMLButtonElement>('app-conmutador-vista button')?.click();
+    await fixture.whenStable();
+
+    expect(raiz.classList).toContain('ver-mapa');
+  });
+
+  it('sin resultados no ofrece cambiar de vista', async () => {
+    const { raiz } = await crear('/recomendacion');
+
+    expect(raiz.querySelector('app-conmutador-vista')).toBeNull();
+  });
+
+  it('desplaza la lista hasta el sitio elegido en el mapa', async () => {
+    const desplazar = vi.fn();
+    Element.prototype.scrollIntoView = desplazar;
+    const { fixture } = await crear();
+    const store = TestBed.inject(RecomendacionStore);
+
+    store.seleccionar(store.deLaPagina()[4]?.sitio.id ?? '');
+    await fixture.whenStable();
+
+    expect(desplazar).toHaveBeenCalledWith({ block: 'nearest' });
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
+  it('en «Ver mapa» deja a la vista el conmutador, no el final de la tarjeta', async () => {
+    const desplazados: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      desplazados.push(this.localName);
+    };
+    const { fixture, raiz } = await crear();
+    const store = TestBed.inject(RecomendacionStore);
+    store.seleccionar(store.deLaPagina()[4]?.sitio.id ?? '');
+    await fixture.whenStable();
+
+    raiz.querySelector<HTMLButtonElement>('app-conmutador-vista button')?.click();
+    await fixture.whenStable();
+
+    expect(desplazados.at(-1)).toBe('app-conmutador-vista');
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
   });
 });

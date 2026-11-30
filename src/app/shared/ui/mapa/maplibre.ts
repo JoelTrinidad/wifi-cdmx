@@ -181,6 +181,9 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar }) => {
       // MapLibre omite la animación si la persona pidió movimiento reducido.
       mapa.fitBounds(limites, { padding: 32, maxZoom: 15 });
     },
+    senalar() {
+      return undefined;
+    },
     destruir() {
       contenedor.removeEventListener('keydown', cerrarConEsc);
       mapa.remove();

@@ -7,6 +7,7 @@ function crearMapaFalso() {
   return {
     mostrar: vi.fn<MapaActivo['mostrar']>(),
     encuadrar: vi.fn<MapaActivo['encuadrar']>(),
+    senalar: vi.fn<MapaActivo['senalar']>(),
     destruir: vi.fn<MapaActivo['destruir']>(),
   };
 }

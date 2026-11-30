@@ -7,12 +7,14 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import type { Limites, PuntosGeoJson } from '../../../core/wifi/geojson';
+import type { Coordinates } from '../../../core/wifi/wifi.model';
 import { EstadoPanel } from '../estado-panel/estado-panel';
-import { CREAR_MAPA, type MapaActivo } from './motor-mapa';
+import { CREAR_MAPA, type MapaActivo, type Marcador } from './motor-mapa';
 
 /**
  * Mapa con los puntos agrupados. Se crea una sola vez y después solo cambian sus datos y
@@ -28,6 +30,10 @@ import { CREAR_MAPA, type MapaActivo } from './motor-mapa';
 export class Mapa {
   readonly puntos = input.required<PuntosGeoJson>();
   readonly limites = input.required<Limites | null>();
+  readonly marcadores = input<Marcador[]>([]);
+  readonly origen = input<Coordinates | null>(null);
+  readonly seleccion = input<string | null>(null);
+  readonly seleccionar = output<string>();
 
   private readonly crearMapa = inject(CREAR_MAPA);
   private readonly lienzo = viewChild.required<ElementRef<HTMLElement>>('lienzo');
@@ -58,6 +64,7 @@ export class Mapa {
       const mapa = await this.crearMapa({
         contenedor: this.lienzo().nativeElement,
         alFallar: () => this.fallo.set(true),
+        alSeleccionar: () => undefined,
       });
       if (intento === this.intento) this.activo.set(mapa);
       else mapa.destruir();
