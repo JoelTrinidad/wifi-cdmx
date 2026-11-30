@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  position: relative;
+  min-height: 0;
+}
+
+.lienzo {
+  width: 100%;
+  height: 100%;
+  // El texto global es blanco; sobre el mapa claro no se leería.
+  color: var(--barra-texto);
+}
+
+.aviso {
+  position: absolute;
+  inset: var(--espacio-3) var(--espacio-3) auto;
+  z-index: 2;
+  border-radius: var(--radio-tarjeta);
+  background: var(--vidrio-solido);
+}
+
+// MapLibre crea estos elementos fuera de la plantilla.
+:host ::ng-deep {
+  .maplibregl-ctrl-group button,
+  .maplibregl-popup-close-button {
+    width: var(--toque-min);
+    height: var(--toque-min);
+  }
+
+  .maplibregl-popup-close-button {
+    font-size: 1.5rem;
+  }
+
+  .maplibregl-popup-content {
+    padding: var(--espacio-3) var(--toque-min) var(--espacio-3) var(--espacio-3);
+
+    p {
+      margin: 0;
+    }
+  }
+}

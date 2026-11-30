@@ -97,7 +97,7 @@ src/
 │   ├── app.routes.ts        # Rutas con carga diferida
 │   ├── core/wifi/           # Contrato de datos, validación, repositorio y store
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
-│   └── shared/ui/           # Componentes de presentación: barra, navegación, estados y resumen
+│   └── shared/ui/           # Presentación: barra, navegación, estados, resumen y mapa
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
 └── styles/_medios.scss      # Punto de corte compartido por todos los estilos
 tools/etl/                   # ETL en Node: del XLSX oficial al JSON estático
@@ -183,6 +183,33 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
   reintentar si la carga falla.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
   (`role="alert"`) y mensaje de lista vacía (`role="status"`).
+
+**Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell y
+recibe los puntos y el encuadre por inputs.
+
+- La librería queda detrás de la interfaz `MapaActivo`; las pruebas usan un motor falso y
+  solo [el adaptador](src/app/shared/ui/mapa/maplibre.ts) conoce MapLibre.
+- Los puntos entran como una fuente GeoJSON con agrupación nativa. Pulsar un grupo acerca
+  el mapa; pulsar un punto muestra programa, alcaldía y puntos de acceso.
+- El mapa base es de [OpenFreeMap](https://openfreemap.org), con datos de OpenStreetMap.
+  La atribución queda visible sobre el mapa.
+
+## Decisiones técnicas
+
+1. **JSON estático en lugar de consultar el portal o Firestore:** los datos cambian poco,
+   la app carga sin cuotas de lectura y el ETL valida antes de publicar.
+2. **MapLibre con agrupación nativa:** dibuja 27,486 sitios en el lienzo sin crear un
+   elemento del DOM por punto.
+3. **Mapa cargado con `@defer`:** la librería, su hoja de estilos y su worker quedan fuera
+   del paquete inicial.
+4. **Adaptador para el mapa:** permite probar el comportamiento sin WebGL y cambiar de
+   librería tocando un archivo.
+
+## Rendimiento
+
+- El paquete inicial no incluye MapLibre; se descarga cuando el navegador queda libre.
+- La lista de datos y el panel no esperan al mapa.
+- El agrupado ocurre en el worker de MapLibre, fuera del hilo de la interfaz.
 
 ## Accesibilidad
 

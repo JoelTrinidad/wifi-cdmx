@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import type { Limites, PuntosGeoJson } from '../../../core/wifi/geojson';
+import { crearMapaLibre } from './maplibre';
 
 /** Lo que la app necesita de un mapa, sin depender de la librería que lo dibuja. */
 export interface MapaActivo {
@@ -18,5 +19,5 @@ export type CrearMapa = (opciones: OpcionesMapa) => Promise<MapaActivo>;
 
 export const CREAR_MAPA = new InjectionToken<CrearMapa>('CREAR_MAPA', {
   providedIn: 'root',
-  factory: () => () => Promise.reject(new Error('sin implementar')),
+  factory: () => crearMapaLibre,
 });

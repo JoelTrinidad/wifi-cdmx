@@ -1,0 +1,12 @@
+<div
+  #lienzo
+  class="lienzo superficie-clara"
+  role="region"
+  aria-label="Mapa de puntos de Wi-Fi gratuito"
+></div>
+
+@if (fallo()) {
+  <div class="aviso">
+    <app-estado-panel tipo="error-mapa" (accion)="reintentar()" />
+  </div>
+}

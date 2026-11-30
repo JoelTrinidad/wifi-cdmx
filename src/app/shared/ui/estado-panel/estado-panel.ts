@@ -23,7 +23,12 @@ const ESTADOS: Record<TipoEstado, Estado> = {
     texto: 'Revisa tu conexión y vuelve a intentarlo.',
     accion: 'Reintentar',
   },
-  'error-mapa': { rol: 'alert', titulo: '', texto: '', accion: '' },
+  'error-mapa': {
+    rol: 'alert',
+    titulo: 'No se pudo cargar el mapa',
+    texto: 'La lista sigue funcionando: puedes revisar resultados y guardar favoritos.',
+    accion: 'Reintentar mapa',
+  },
 };
 
 /** Mensaje de un estado sin contenido, con una acción opcional. */

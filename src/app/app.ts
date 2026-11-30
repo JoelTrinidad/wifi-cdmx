@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -10,17 +11,21 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { aGeoJson, limitesDe } from './core/wifi/geojson';
+import { WifiStore } from './core/wifi/wifi.store';
 import { BarraSuperior } from './shared/ui/barra-superior/barra-superior';
+import { EstadoPanel } from './shared/ui/estado-panel/estado-panel';
+import { Mapa } from './shared/ui/mapa/mapa';
 import { NavInferior } from './shared/ui/nav-inferior/nav-inferior';
 
 /**
- * Shell de la app: salto al panel, barra, panel con la vista de cada ruta, área del mapa
- * y navegación inferior. Al cambiar de sección desde la navegación, lleva el foco al
+ * Shell de la app: salto al panel, barra, panel con la vista de cada ruta, mapa y
+ * navegación inferior. Al cambiar de sección desde la navegación, lleva el foco al
  * encabezado de la vista nueva.
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, BarraSuperior, NavInferior],
+  imports: [RouterOutlet, BarraSuperior, NavInferior, Mapa, EstadoPanel],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +34,10 @@ export class App {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  private readonly datos = inject(WifiStore);
+
+  protected readonly puntos = computed(() => aGeoJson(this.datos.sitios()));
+  protected readonly limites = computed(() => limitesDe(this.datos.sitios()));
 
   constructor() {
     // Solo las navegaciones de la barra y de la navegación inferior llevan la marca
@@ -54,6 +63,11 @@ export class App {
   protected saltarAlPanel(evento: Event): void {
     evento.preventDefault();
     this.panel().nativeElement.focus();
+  }
+
+  /** Si falla la descarga del código del mapa, solo una recarga vuelve a pedirlo. */
+  protected recargarPagina(): void {
+    location.reload();
   }
 
   /** Si la vista no tiene `h2`, el foco se queda donde estaba en lugar de perderse. */
