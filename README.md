@@ -60,6 +60,17 @@ npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en 
 npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
+**Firebase:** [`firebase-config.json`](src/app/core/firebase/firebase-config.json) es la
+configuración web del proyecto, así que la app funciona sin pasos extra. Para usar otro
+proyecto: activar el acceso anónimo en Authentication, crear la base de Firestore,
+registrar una app web, publicar las reglas y regenerar el archivo (si ya existe, el
+comando pregunta antes de reemplazarlo):
+
+```bash
+npx firebase apps:sdkconfig WEB --project <id> \
+  --out src/app/core/firebase/firebase-config.json
+```
+
 **Datos:** `public/data/` está versionado, así que la app no necesita correr el ETL.
 Para regenerarlo desde `data/raw/wifi.xlsx`:
 
@@ -114,7 +125,8 @@ src/
 │   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
 │   │                        # área del mapa y navegación inferior
 │   ├── app.routes.ts        # Rutas con carga diferida
-│   ├── core/                # wifi/: contrato, validación, repositorio y store; filtro/
+│   ├── core/                # Datos y estado: wifi/, filtro/, recomendacion/, vista/,
+│   │                        # favoritos/ y firebase/
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
 │   └── shared/ui/           # Presentación: barra, navegación, estados, resumen y mapa
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
@@ -182,6 +194,21 @@ El detalle de cada corrida está en [`tools/etl/report.md`](tools/etl/report.md)
 reglas y la fuente, en [`tools/etl/README.md`](tools/etl/README.md). `public/data/` es
 una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.0.
 
+**Favorito:** un documento en `users/{uid}/favorites/{siteId}`, donde `uid` es el de la
+sesión anónima. El contrato está en
+[`favorito.model.ts`](src/app/core/favoritos/favorito.model.ts).
+
+| Campo       | Tipo      | Contenido                              |
+| ----------- | --------- | -------------------------------------- |
+| `siteId`    | string    | Id del sitio; igual al del documento   |
+| `alcaldia`  | string    | Identificador de la alcaldía           |
+| `lat`       | number    | Latitud                                |
+| `lng`       | number    | Longitud                               |
+| `createdAt` | timestamp | Fecha puesta por el servidor al enviar |
+
+El resto de los datos del sitio sale de `sites.json`. La alcaldía y la coordenada
+permiten reconocer un favorito cuyo sitio ya no esté en los datos.
+
 ## Estado y navegación
 
 | Ruta             | Vista         | Título del documento       |
@@ -209,6 +236,11 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
 - **`RecomendacionStore`:** calcula la lista con funciones puras
   ([`score.ts`](src/app/core/recomendacion/score.ts)) y guarda la página y el sitio
   seleccionado, que se reinician al cambiar de alcaldía.
+- **`FavoritosRepository`:** abre la sesión anónima la primera vez que se necesita,
+  valida cada documento y descarta los que no cumplen el contrato.
+- **`FavoritosStore`:** carga los favoritos cuando una vista los pide. Un cambio se ve de
+  inmediato; si la escritura falla, se revierte y queda disponible para reintentar. Las
+  escrituras de un mismo sitio van en orden.
 - **`VistaStore`:** la sección activa y, en móvil, si se ve el mapa o la lista. Ocultar el
   mapa es solo CSS: no se destruye.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
@@ -238,17 +270,21 @@ avisa qué marcador se pulsó.
    del paquete inicial.
 4. **Adaptador para el mapa:** permite probar el comportamiento sin WebGL y cambiar de
    librería tocando un archivo.
+5. **Firestore Lite con sesión anónima:** guardar favoritos no pide registro. La versión
+   «lite» pesa menos y no encola escrituras sin conexión: fallan y la app puede avisar.
 
 ## Seguridad y validaciones
 
-- **Datos del mapa:** `sites.json` y `meta.json` se validan en tiempo de ejecución antes
-  de usarse.
+- **Datos externos:** `sites.json`, `meta.json` y los documentos de Firestore se validan
+  en tiempo de ejecución antes de usarse.
 - **Reglas de Firestore** ([`firestore.rules`](firestore.rules)): cada sesión solo lee,
   guarda y quita los documentos de `users/{uid}/favorites` con su propio `uid`. Al
   guardar se exigen exactamente los campos `siteId`, `alcaldia`, `lat`, `lng` y
   `createdAt`: id igual al del documento, alcaldía conocida, coordenadas en rango y fecha
   puesta por el servidor. Todo lo demás queda denegado.
-- **Credenciales:** el repo no contiene credenciales de servidor.
+- **Credenciales:** la configuración web de Firebase identifica al proyecto y llega al
+  navegador de cualquiera; no da permisos. El acceso lo limitan las reglas. El repo no
+  contiene credenciales de servidor.
 
 ## Rendimiento
 
