@@ -95,7 +95,7 @@ src/
 │   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
 │   │                        # área del mapa y navegación inferior
 │   ├── app.routes.ts        # Rutas con carga diferida
-│   ├── core/wifi/           # Contrato de datos que comparten la app y el ETL
+│   ├── core/wifi/           # Contrato de datos, validación, repositorio y store
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
 │   └── shared/ui/           # Componentes de presentación: barra-superior, nav-inferior
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
@@ -172,6 +172,14 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
 - **Carga diferida:** cada vista se carga con `loadComponent` en su propio fragmento.
 - **Foco:** al cambiar de sección desde la barra o la navegación inferior, el foco va al
   `h2` de la vista nueva. La carga inicial y las navegaciones por código no lo mueven.
+
+**Datos y estado:** los componentes solo conocen los stores.
+
+- **`WifiRepository`** lee `sites.json` y `meta.json` y los valida en tiempo de ejecución
+  antes de entregarlos.
+- **`WifiStore`** los carga una sola vez con la Resource API y expone con signals el
+  estado (cargando, error, vacío o listo), los sitios y los conteos por alcaldía. Permite
+  reintentar si la carga falla.
 
 ## Accesibilidad
 
