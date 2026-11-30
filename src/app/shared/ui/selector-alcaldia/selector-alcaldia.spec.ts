@@ -56,4 +56,17 @@ describe('SelectorAlcaldia', () => {
 
     expect(cambio.mock.calls).toEqual([['coyoacan'], [null]]);
   });
+
+  it('liga una pista visible al control', async () => {
+    const { fixture, raiz, select } = await crear();
+    expect(select?.hasAttribute('aria-describedby')).toBe(false);
+
+    fixture.componentRef.setInput('pista', 'Al elegir verás los sitios recomendados.');
+    await fixture.whenStable();
+
+    const id = select?.getAttribute('aria-describedby');
+    expect(raiz.querySelector(`#${id}`)?.textContent?.trim()).toBe(
+      'Al elegir verás los sitios recomendados.',
+    );
+  });
 });

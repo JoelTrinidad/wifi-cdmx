@@ -33,7 +33,9 @@ describe('Mapa', () => {
     const { raiz, motor } = await crear();
 
     const region = raiz.querySelector('[role="region"]');
-    expect(region?.getAttribute('aria-label')).toBe('Mapa de puntos de Wi-Fi gratuito');
+    expect(region?.getAttribute('aria-label')).toBe(
+      'Mapa de puntos de Wi-Fi gratuito. La lista ofrece las mismas acciones.',
+    );
     expect(motor.crear).toHaveBeenCalledOnce();
     expect(motor.crear.mock.calls[0]?.[0].contenedor).toBe(region);
   });
@@ -57,6 +59,30 @@ describe('Mapa', () => {
     await fixture.whenStable();
 
     expect(motor.mapas[0]?.encuadrar).toHaveBeenCalledWith([-99.2, 19.3, -99.0, 19.5]);
+  });
+
+  it('entrega al mapa los marcadores, el origen y la selección', async () => {
+    const { fixture, motor } = await crear();
+    const marcadores = [{ id: 'a', numero: 1, nombre: 'Pilares', lat: 19.4, lng: -99.1 }];
+    const origen = { lat: 19.35, lng: -99.09 };
+
+    fixture.componentRef.setInput('marcadores', marcadores);
+    fixture.componentRef.setInput('origen', origen);
+    fixture.componentRef.setInput('seleccion', 'a');
+    await fixture.whenStable();
+
+    expect(motor.mapas[0]?.senalar).toHaveBeenLastCalledWith(marcadores, origen, 'a');
+    expect(motor.crear).toHaveBeenCalledOnce();
+  });
+
+  it('avisa qué sitio se eligió en el mapa', async () => {
+    const { fixture, motor } = await crear();
+    const elegidos: string[] = [];
+    fixture.componentInstance.seleccionar.subscribe((id) => elegidos.push(id));
+
+    motor.crear.mock.calls[0]?.[0].alSeleccionar('a');
+
+    expect(elegidos).toEqual(['a']);
   });
 
   it('destruye el mapa al salir', async () => {

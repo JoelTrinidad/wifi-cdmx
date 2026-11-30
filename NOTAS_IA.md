@@ -89,3 +89,46 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
 - **Riesgo y mitigación:** la revisión con el mapa real salió bien (grupos, calles,
   globo, teclado, filtro y móvil); el fallo de OpenFreeMap solo está probado con el
   motor falso.
+
+## Recomendación
+
+- **En qué apoyó la IA:** Claude generó pruebas, código y README de la puntuación, la
+  lista, los marcadores y la vista móvil, en pasos con TDD. Claude Code revisó cada paso.
+- **Heurística:** una función pura, sin modelo de lenguaje. Toma los sitios a menos de
+  1 km del centro de la alcaldía y calcula `100 × (0.6 × cercanía + 0.4 × densidad)`; la
+  densidad cuenta los puntos a 250 m en escala logarítmica. La razón junta dos frases
+  con umbrales fijos: «Muy cerca» hasta 250 m, «Cerca» hasta 600 m o «Más lejos»; muchos
+  puntos desde 20, densidad media desde 10 o pocos.
+- **Por qué así:** cada frase se puede comprobar con los datos y no habla de velocidad ni
+  disponibilidad, que el conjunto no mide.
+- **Cómo se verificó:** pruebas, lint y build en cada paso; cada rojo fallaba por falta
+  de comportamiento, no por compilación. Revisión a mano con el mapa real en escritorio,
+  360 y 320 px, y con teclado.
+- **Qué se corrigió:**
+  - Una prueba de desempate que no distinguía distancia de identificador.
+  - `role="list"` en la lista, para que Safari la anuncie.
+  - El rótulo «Centro» del mapa, de 12 a 14 px.
+  - En móvil, el paginador se partía y unos textos ocultos alargaban la página; lo
+    detectó la revisión en pantalla.
+
+## Favoritos
+
+- **En qué apoyó la IA:** Claude generó las reglas de Firestore con sus pruebas, el
+  repositorio, los stores, la interfaz y el README.
+- **Qué propuso la IA:**
+  - Firestore Lite: sin conexión, la escritura falla y la app puede avisar.
+  - Abrir la sesión anónima solo en Recomendación o Favoritos.
+  - Cambios optimistas, en orden por sitio, que se revierten si fallan.
+  - Permitir actualizar además de crear, para que reintentar no falle.
+- **Cómo se verificó:** TDD en repositorio, stores, componentes y reglas. Claude Code
+  comprobó las versiones nuevas y los tipos del adaptador de Firebase. Las reglas se
+  probaron en el emulador local y la CI las corre en un trabajo aparte. A mano, con el
+  proyecto real: guardar, recargar, quitar y el aviso sin conexión.
+- **Desviaciones de DISENO aceptadas:** no hay «Usar mi ubicación»; en móvil, la tarjeta
+  elegida queda arriba del mapa; el selector no se contrae en «Cambiar»; selector y
+  paginador no son fijos; si los favoritos no cargan, la estrella se desactiva y dice por
+  qué.
+- **Riesgos:** borrar los datos del navegador borra los favoritos, y la vista lo avisa.
+  La configuración web de Firebase es pública; el acceso lo limitan las reglas. Sin App
+  Check, cualquiera puede crear sesiones anónimas: las reglas limitan dueño y forma, no
+  cantidad.

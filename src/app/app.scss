@@ -72,15 +72,28 @@
 
 .shell__panel {
   grid-area: panel;
+  // Contiene los textos .sr-only de la lista; sin esto estiran la página en móvil.
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-3);
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  // El relleno deja ver el foco, que overflow recortaría, y separa el contenido de la
+  // barra. Barra delgada como la de la maqueta.
+  padding: var(--espacio-2);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borde-control) transparent;
 
   @media #{$movil} {
     flex: 0 1 auto;
+  }
+
+  // Con un aviso pegado abajo, lo que se desplaza a la vista queda por encima de él.
+  &:has(app-estado-panel.aviso) {
+    scroll-padding-block-end: 12rem;
   }
 }
 
@@ -92,9 +105,10 @@
   border-radius: var(--radio-tarjeta);
   background: var(--mapa-fondo);
 
-  // En móvil el mapa ocupa la altura que deja el panel.
+  // En móvil el mapa ocupa la altura que deja el panel, sin bajar de un mínimo útil;
+  // si no caben ambos, se desplaza el panel.
   @media #{$movil} {
-    flex: 1 1 10rem;
+    flex: 1 0 min(13rem, 35dvh);
   }
 }
 
@@ -106,7 +120,22 @@
 
 .area-mapa__aviso {
   align-self: start;
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--vidrio-solido);
+}
+
+// En móvil, la lista de resultados ocupa todo el alto; el mapa se oculta sin destruirse.
+.shell--solo-lista {
+  @media #{$movil} {
+    .shell__panel {
+      flex: 1 1 auto;
+    }
+
+    .shell__mapa {
+      display: none;
+    }
+  }
 }
 
 .shell__nav {

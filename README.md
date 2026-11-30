@@ -30,6 +30,17 @@ Lo que hace la app:
 - La ubicación es opcional. Sin ella, las distancias se miden desde el centro de la
   alcaldía elegida.
 
+**Cómo se puntúa:** desde el centro de la alcaldía se consideran los sitios a menos de
+1 km. Cada uno recibe `100 × (0.6 × cercanía + 0.4 × densidad)`:
+
+- **Cercanía:** `1 − distancia / 1 km`.
+- **Densidad:** `ln(1 + puntos a 250 m) / ln(1 + máximo entre los candidatos)`.
+
+Se conservan los 40 mejores. La razón de cada sitio combina su distancia («Muy cerca»
+hasta 250 m, «Cerca» hasta 600 m, «Más lejos») y los puntos a su alrededor (muchos desde
+20, densidad media desde 10). Los pesos y umbrales son una decisión propia, ajustable en
+[`score.ts`](src/app/core/recomendacion/score.ts).
+
 La interfaz sigue [DISENO.md](DISENO.md); las reglas de trabajo, [CLAUDE.md](CLAUDE.md).
 
 **Datos:** [Puntos de acceso WiFi en la CDMX](https://datos.cdmx.gob.mx/en/dataset/puntos-de-acceso-wifi-en-la-cdmx),
@@ -49,6 +60,17 @@ npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en 
 npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
+**Firebase:** [`firebase-config.json`](src/app/core/firebase/firebase-config.json) es la
+configuración web del proyecto, así que la app funciona sin pasos extra. Para usar otro
+proyecto: activar el acceso anónimo en Authentication, crear la base de Firestore,
+registrar una app web, publicar las reglas y regenerar el archivo (si ya existe, el
+comando pregunta antes de reemplazarlo):
+
+```bash
+npx firebase apps:sdkconfig WEB --project <id> \
+  --out src/app/core/firebase/firebase-config.json
+```
+
 **Datos:** `public/data/` está versionado, así que la app no necesita correr el ETL.
 Para regenerarlo desde `data/raw/wifi.xlsx`:
 
@@ -59,16 +81,24 @@ npm run test:tools      # pruebas del ETL
 npm run typecheck:tools # tipos de tools/
 ```
 
+**Reglas de Firestore:** se prueban contra el emulador local, que requiere Java 21 y
+descarga su binario la primera vez. No usa el proyecto real ni pide iniciar sesión.
+
+```bash
+npm run test:rules
+```
+
 **Integración continua:** [GitHub Actions](.github/workflows/ci.yml) corre `npm ci`,
-lint, pruebas y build de la app, y tipos y pruebas de `tools/`, en cada pull request a
-`main` y en cada push a `main`, con la versión de Node de `.nvmrc`.
+lint, pruebas y build de la app, tipos y pruebas de `tools/` y, en un trabajo aparte,
+las pruebas de las reglas, en cada pull request a `main` y en cada push a `main`, con la
+versión de Node de `.nvmrc`.
 
 **Despliegue en Firebase Hosting** (proyecto `wifi-cdmx-a50b8`):
 
 ```bash
 npx firebase login                     # una sola vez
 npm run build
-npx firebase deploy --only hosting
+npx firebase deploy --only firestore:rules,hosting
 ```
 
 Para probar la configuración de Hosting en local, sin desplegar:
@@ -95,7 +125,8 @@ src/
 │   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
 │   │                        # área del mapa y navegación inferior
 │   ├── app.routes.ts        # Rutas con carga diferida
-│   ├── core/                # wifi/: contrato, validación, repositorio y store; filtro/
+│   ├── core/                # Datos y estado: wifi/, filtro/, recomendacion/, vista/,
+│   │                        # favoritos/ y firebase/
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
 │   └── shared/ui/           # Presentación: barra, navegación, estados, resumen y mapa
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
@@ -120,10 +151,12 @@ Dependencias principales:
 | Vitest y jsdom                             | Pruebas unitarias con el builder de Angular             |
 | ESLint, angular-eslint y typescript-eslint | Lint de TypeScript y plantillas, incluida accesibilidad |
 | Prettier                                   | Formato                                                 |
-| firebase-tools                             | Despliegue en Firebase Hosting                          |
+| firebase-tools                             | Despliegue y emulador de Firestore                      |
 | read-excel-file                            | Lectura del XLSX oficial en el ETL                      |
 | maplibre-gl                                | Mapa vectorial con agrupación de puntos                 |
 | @types/node                                | Tipos de Node para `tools/`                             |
+| firebase                                   | Sesión anónima y Firestore                              |
+| @firebase/rules-unit-testing               | Pruebas de las reglas de Firestore                      |
 
 ## Modelo de datos
 
@@ -161,6 +194,21 @@ El detalle de cada corrida está en [`tools/etl/report.md`](tools/etl/report.md)
 reglas y la fuente, en [`tools/etl/README.md`](tools/etl/README.md). `public/data/` es
 una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.0.
 
+**Favorito:** un documento en `users/{uid}/favorites/{siteId}`, donde `uid` es el de la
+sesión anónima. El contrato está en
+[`favorito.model.ts`](src/app/core/favoritos/favorito.model.ts).
+
+| Campo       | Tipo      | Contenido                              |
+| ----------- | --------- | -------------------------------------- |
+| `siteId`    | string    | Id del sitio; igual al del documento   |
+| `alcaldia`  | string    | Identificador de la alcaldía           |
+| `lat`       | number    | Latitud                                |
+| `lng`       | number    | Longitud                               |
+| `createdAt` | timestamp | Fecha puesta por el servidor al enviar |
+
+El resto de los datos del sitio sale de `sites.json`. La alcaldía y la coordenada
+permiten reconocer un favorito cuyo sitio ya no esté en los datos.
+
 ## Estado y navegación
 
 | Ruta             | Vista         | Título del documento       |
@@ -183,12 +231,28 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
   reintentar si la carga falla.
 - **`FiltroStore`:** la alcaldía elegida vive en la URL (`?alcaldia=iztapalapa`), así que
   atrás, recargar y compartir el enlace la conservan, y se mantiene al cambiar de sección.
-  El mapa recibe solo los sitios filtrados y se encuadra en ellos.
+  El mapa recibe solo los sitios filtrados y se encuadra en ellos. Elegir una alcaldía
+  lleva a Recomendación; quitarla, a Mapa.
+- **`RecomendacionStore`:** calcula la lista con funciones puras
+  ([`score.ts`](src/app/core/recomendacion/score.ts)) y guarda la página y el sitio
+  seleccionado, que se reinician al cambiar de alcaldía.
+- **`FavoritosRepository`:** abre la sesión anónima la primera vez que se necesita,
+  valida cada documento y descarta los que no cumplen el contrato.
+- **`FavoritosStore`:** carga los favoritos cuando una vista los pide. Un cambio se ve de
+  inmediato; si la escritura falla, se revierte y queda disponible para reintentar. Las
+  escrituras de un mismo sitio van en orden.
+- **`ListaFavoritosStore`:** cruza cada favorito con los datos del mapa, lo numera,
+  calcula su distancia si hay una alcaldía elegida y guarda el seleccionado. Un favorito
+  cuyo sitio ya no está en los datos no lleva número ni marcador.
+- **`VistaStore`:** la sección activa y, en móvil, si se ve el mapa o la lista. Ocultar el
+  mapa es solo CSS: no se destruye.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
-  (`role="alert"`) y mensaje de lista vacía (`role="status"`).
+  (`role="alert"`) y mensaje de lista vacía (`role="status"`). Si un favorito no se puede
+  guardar o quitar, un aviso al pie de la lista permite reintentar o cerrar.
 
-**Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell y
-recibe los puntos y el encuadre por inputs.
+**Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell,
+recibe por inputs los puntos, el encuadre, los marcadores, el origen y la selección, y
+avisa qué marcador se pulsó.
 
 - La librería queda detrás de la interfaz `MapaActivo`; las pruebas usan un motor falso y
   solo [el adaptador](src/app/shared/ui/mapa/maplibre.ts) conoce MapLibre.
@@ -196,6 +260,11 @@ recibe los puntos y el encuadre por inputs.
   el mapa; pulsar un punto muestra programa, alcaldía y puntos de acceso.
 - El mapa base es de [OpenFreeMap](https://openfreemap.org), con datos de OpenStreetMap.
   La atribución queda visible sobre el mapa.
+- En Recomendación, los puntos se cambian por marcadores numerados que corresponden a las
+  tarjetas de la página, con un rombo en el centro de la alcaldía. Elegir en la lista
+  centra el mapa; elegir en el mapa resalta la tarjeta.
+- En Favoritos se señalan igual los sitios guardados. Sin favoritos se muestran los
+  puntos de la ciudad.
 
 ## Decisiones técnicas
 
@@ -207,18 +276,47 @@ recibe los puntos y el encuadre por inputs.
    del paquete inicial.
 4. **Adaptador para el mapa:** permite probar el comportamiento sin WebGL y cambiar de
    librería tocando un archivo.
+5. **Firestore Lite con sesión anónima:** guardar favoritos no pide registro. La versión
+   «lite» pesa menos y no encola escrituras sin conexión: fallan y la app puede avisar.
+
+## Seguridad y validaciones
+
+- **Datos externos:** `sites.json`, `meta.json` y los documentos de Firestore se validan
+  en tiempo de ejecución antes de usarse.
+- **Reglas de Firestore** ([`firestore.rules`](firestore.rules)): cada sesión solo lee,
+  guarda y quita los documentos de `users/{uid}/favorites` con su propio `uid`. Al
+  guardar se exigen exactamente los campos `siteId`, `alcaldia`, `lat`, `lng` y
+  `createdAt`: id igual al del documento, alcaldía conocida, coordenadas en rango y fecha
+  puesta por el servidor. Todo lo demás queda denegado.
+- **Credenciales:** la configuración web de Firebase identifica al proyecto y llega al
+  navegador de cualquiera; no da permisos. El acceso lo limitan las reglas. El repo no
+  contiene credenciales de servidor.
 
 ## Rendimiento
 
 - El paquete inicial no incluye MapLibre; se descarga cuando el navegador queda libre.
 - La lista de datos y el panel no esperan al mapa.
+- El SDK de Firebase va en un fragmento aparte (unos 53 kB comprimidos) que se descarga,
+  junto con la sesión, al abrir Recomendación o Favoritos.
 - El agrupado ocurre en el worker de MapLibre, fuera del hilo de la interfaz.
 - Filtrar solo reemplaza los datos de la fuente; el mapa no se vuelve a crear.
+- La densidad se calcula solo para los candidatos y descarta por recuadro antes de medir
+  distancias. La lista se pagina de 10 en 10.
 
 ## Accesibilidad
 
 Meta: WCAG 2.2 AA.
 
+- **Recomendación sin mapa:** la lista numerada permite elegir, comparar y paginar con
+  teclado. Los cambios de resultados se anuncian y al cambiar de página el foco va al
+  encabezado de la lista.
+- **Favoritos:** la estrella es un botón con `aria-pressed` cuyo nombre incluye el sitio
+  y su número; además del color, cambia de contorno a rellena. Cada cambio se anuncia.
+  Mientras no se puede usar sigue enfocable, con `aria-disabled` y el motivo.
+- **Foco en favoritos:** al quitar uno, pasa a la estrella que ocupa su lugar. El aviso
+  de error no se cierra solo ni tapa la estrella, y al cerrarlo el foco regresa a ella.
+- **Selección:** se indica con borde, número relleno y el texto «Seleccionado», no solo
+  con color. Los marcadores del mapa son botones con nombre y área de 44 px.
 - **«Saltar al panel»** es el primer elemento enfocable y lleva el foco al panel
   principal.
 - **Estructura:** un `h1` con el nombre de la app, una navegación «Secciones» y un

@@ -10,6 +10,6 @@
     "verbatimModuleSyntax": true
   },
   "files": [],
-  "include": ["./**/*.ts"],
+  "include": ["./**/*.ts", "../firestore/**/*.ts"],
   "references": []
 }

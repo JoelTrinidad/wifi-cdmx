@@ -11,6 +11,7 @@
     "etl:profile": "node tools/etl/profile.ts",
     "typecheck:tools": "tsc -p tools/tsconfig.json",
     "test:tools": "vitest run --dir tools",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-wifi-cdmx \"vitest run --dir firestore\"",
     "etl": "node tools/etl/main.ts"
   },
   "private": true,
@@ -22,6 +23,7 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "firebase": "^13.4.0",
     "maplibre-gl": "^6.20.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -31,6 +33,7 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^26.6.11",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",

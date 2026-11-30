@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { WifiDataset } from '../../core/wifi/wifi-dataset';
@@ -5,10 +6,16 @@ import { DATASET_DE_PRUEBA } from '../../core/wifi/wifi.fixtures';
 import { WifiRepository } from '../../core/wifi/wifi.repository';
 import { VistaMapa } from './vista-mapa';
 
+@Component({ template: '' })
+class Vacia {}
+
 function crear(cargar: () => Promise<WifiDataset>) {
   const repositorio = { cargar: vi.fn(cargar) };
   TestBed.configureTestingModule({
-    providers: [provideRouter([]), { provide: WifiRepository, useValue: repositorio }],
+    providers: [
+      provideRouter([{ path: '**', component: Vacia }]),
+      { provide: WifiRepository, useValue: repositorio },
+    ],
   });
   const fixture = TestBed.createComponent(VistaMapa);
   fixture.detectChanges();
@@ -65,6 +72,17 @@ describe('VistaMapa', () => {
     expect(raiz.querySelector('.filtro-total')?.textContent).toContain('toda la ciudad');
     expect(document.activeElement).toBe(raiz.querySelector('select'));
     raiz.remove();
+  });
+
+  it('avisa en el selector que al elegir se verán las recomendaciones', async () => {
+    const { fixture, raiz } = crear(async () => DATASET_DE_PRUEBA);
+
+    await fixture.whenStable();
+
+    const ayuda = raiz.querySelector('select')?.getAttribute('aria-describedby');
+    expect(raiz.querySelector(`#${ayuda}`)?.textContent?.trim()).toBe(
+      'Al elegir verás los sitios recomendados.',
+    );
   });
 
   it('sin sitios muestra el estado vacío', async () => {

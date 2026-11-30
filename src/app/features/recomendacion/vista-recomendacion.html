@@ -1,1 +1,92 @@
 <h2 class="titulo" tabindex="-1">Recomendación</h2>
+
+@switch (datos.estado()) {
+  @case ('cargando') {
+    <app-esqueleto-lista texto="Cargando sitios…" [filas]="4" />
+  }
+  @case ('error') {
+    <app-estado-panel tipo="error-datos" (accion)="datos.reintentar()" />
+  }
+  @case ('vacio') {
+    <app-estado-panel tipo="vacio" [conAccion]="false" />
+  }
+  @case ('listo') {
+    <app-selector-alcaldia
+      [alcaldias]="datos.conteos()"
+      [valor]="filtro.alcaldia()"
+      (cambio)="filtro.elegir($event)"
+    />
+
+    @if (!filtro.alcaldia()) {
+      <app-estado-panel tipo="sin-eleccion" [conAccion]="false" />
+    } @else {
+      <button type="button" class="filtro-quitar boton" (click)="verTodaLaCiudad()">
+        Ver toda la ciudad
+      </button>
+      <p class="origen secundario">
+        Desde el centro de la alcaldía · {{ nombreAlcaldia() }} (en línea recta)
+      </p>
+
+      @if (recomendacion.resultados().length === 0) {
+        <app-estado-panel tipo="vacio" (accion)="verTodaLaCiudad()" />
+      } @else {
+        <app-conmutador-vista [vista]="vista.vistaMovil()" (cambio)="vista.mostrar($event)" />
+
+        <details>
+          <summary>¿Cómo se ordena?</summary>
+          <p>
+            La puntuación va de 0 a 100: 60 % por cercanía al centro de la alcaldía y 40 % por la
+            cantidad de puntos a menos de 250 m. Se muestran los 40 mejores sitios a menos de 1 km.
+            Solo considera cercanía y densidad.
+          </p>
+        </details>
+
+        @if (favoritos.estado() === 'error') {
+          <app-estado-panel tipo="error-favoritos" (accion)="favoritos.reintentarCarga()" />
+        }
+
+        <h3 #encabezado class="lista-titulo" tabindex="-1">Sitios recomendados</h3>
+        <ol class="resultados" role="list" [attr.start]="recomendacion.deLaPagina()[0]?.numero">
+          @for (resultado of recomendacion.deLaPagina(); track resultado.sitio.id) {
+            <li
+              [attr.data-sitio]="resultado.sitio.id"
+              [class.seleccionado]="resultado.sitio.id === recomendacion.seleccion()"
+            >
+              <app-tarjeta-resultado
+                [resultado]="resultado"
+                [numero]="resultado.numero"
+                [recomendado]="resultado.numero === 1"
+                [seleccionado]="resultado.sitio.id === recomendacion.seleccion()"
+                [favorito]="favoritos.esFavorito(resultado.sitio.id)"
+                [favoritoListo]="favoritos.listos()"
+                [favoritosFallaron]="favoritos.estado() === 'error'"
+                (seleccionar)="recomendacion.seleccionar(resultado.sitio.id)"
+                (alternarFavorito)="favoritos.alternar(resultado.sitio)"
+              />
+            </li>
+          }
+        </ol>
+        @if (favoritos.fallo(); as fallo) {
+          <app-estado-panel
+            variante="aviso"
+            [tipo]="fallo.guardar ? 'error-guardar' : 'error-quitar'"
+            (accion)="reintentarFavorito(fallo)"
+            (cerrar)="cerrarAviso(fallo)"
+          />
+        }
+        <app-paginador
+          [pagina]="recomendacion.pagina()"
+          [total]="recomendacion.paginas()"
+          (cambio)="cambiarPagina($event)"
+        />
+      }
+    }
+  }
+}
+
+<p class="sr-only" aria-live="polite">{{ anuncio() }}</p>
+<p class="sr-only" aria-live="polite">
+  @for (aviso of [favoritos.anuncio()]; track aviso.vez) {
+    <span>{{ aviso.texto }}</span>
+  }
+</p>

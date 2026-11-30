@@ -25,6 +25,8 @@ let instancias = 0;
 export class SelectorAlcaldia {
   readonly alcaldias = input.required<OpcionAlcaldia[]>();
   readonly valor = input.required<AlcaldiaId | null>();
+  /** Aviso bajo el control sobre lo que pasa al elegir. */
+  readonly pista = input<string>();
   readonly cambio = output<AlcaldiaId | null>();
 
   protected readonly id = `selector-alcaldia-${++instancias}`;

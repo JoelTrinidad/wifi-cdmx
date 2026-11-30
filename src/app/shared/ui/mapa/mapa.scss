@@ -15,6 +15,9 @@
   position: absolute;
   inset: var(--espacio-3) var(--espacio-3) auto;
   z-index: 2;
+  // En un mapa bajo el aviso se desplaza; sin esto «Reintentar mapa» queda cortado.
+  max-height: calc(100% - 2 * var(--espacio-3));
+  overflow-y: auto;
   border-radius: var(--radio-tarjeta);
   background: var(--vidrio-solido);
 }
@@ -29,6 +32,68 @@
 
   .maplibregl-popup-close-button {
     font-size: 1.5rem;
+  }
+
+  // Tres créditos en un mapa angosto: con la letra auxiliar siguen visibles y tapan menos.
+  .maplibregl-ctrl-attrib {
+    font: var(--text-nota);
+  }
+
+  .marcador {
+    display: grid;
+    place-items: center;
+    width: var(--toque-min);
+    height: var(--toque-min);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+
+    span {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border: 2px solid var(--mapa-grupo);
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+      color: var(--barra-texto);
+      font-weight: 700;
+    }
+
+    &[aria-pressed='true'] span {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-color: #ffffff;
+      background: var(--mapa-grupo);
+      color: #ffffff;
+    }
+  }
+
+  .origen {
+    pointer-events: none;
+
+    &__rombo {
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid #ffffff;
+      background: var(--barra-texto);
+      transform: rotate(45deg);
+    }
+
+    &__rotulo {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-block-start: var(--espacio-1);
+      padding: 0 var(--espacio-1);
+      border-radius: var(--espacio-1);
+      background: #ffffff;
+      font: var(--text-secundario);
+      transform: translateX(-50%);
+    }
   }
 
   .maplibregl-popup-content {

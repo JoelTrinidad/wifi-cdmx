@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada sesión solo ve y cambia sus propios favoritos. Lo demás queda denegado.
+    match /users/{uid}/favorites/{siteId} {
+      function esDueno() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function esFavoritoValido() {
+        let datos = request.resource.data;
+        let campos = ['siteId', 'alcaldia', 'lat', 'lng', 'createdAt'];
+        // La lista de alcaldías es la de ALCALDIA_IDS; las pruebas las recorren todas.
+        let alcaldias = [
+          'alvaro-obregon', 'azcapotzalco', 'benito-juarez', 'coyoacan', 'cuajimalpa',
+          'cuauhtemoc', 'gustavo-a-madero', 'iztacalco', 'iztapalapa',
+          'magdalena-contreras', 'miguel-hidalgo', 'milpa-alta', 'tlahuac', 'tlalpan',
+          'venustiano-carranza', 'xochimilco'
+        ];
+
+        return datos.keys().hasAll(campos)
+          && datos.keys().hasOnly(campos)
+          && datos.siteId == siteId
+          && datos.alcaldia in alcaldias
+          && datos.lat is number && datos.lat >= -90 && datos.lat <= 90
+          && datos.lng is number && datos.lng >= -180 && datos.lng <= 180
+          && datos.createdAt == request.time;
+      }
+
+      allow read, delete: if esDueno();
+      // También se permite actualizar: volver a guardar un sitio no debe fallar.
+      allow create, update: if esDueno() && esFavoritoValido();
+    }
+  }
+}

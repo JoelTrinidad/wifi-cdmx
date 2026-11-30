@@ -1,5 +1,5 @@
-import type { GeoJSONSource, MapLayerMouseEvent, Popup } from 'maplibre-gl';
-import type { PuntosGeoJson } from '../../../core/wifi/geojson';
+import type { GeoJSONSource, MapLayerMouseEvent, Marker, Popup } from 'maplibre-gl';
+import type { Limites, PuntosGeoJson } from '../../../core/wifi/geojson';
 import type { CrearMapa } from './motor-mapa';
 
 // Adaptador de MapLibre GL JS con el mapa base de OpenFreeMap. No tiene pruebas unitarias
@@ -53,7 +53,36 @@ function rotuloDe(documento: Document, nombre: string, puntos: number): HTMLElem
   return caja;
 }
 
-export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar }) => {
+/** Botón numerado de un resultado: 44 px para tocarlo y un círculo con su número. */
+function botonMarcador(documento: Document, alPulsar: () => void): HTMLButtonElement {
+  const boton = documento.createElement('button');
+  boton.type = 'button';
+  boton.className = 'marcador';
+  boton.append(documento.createElement('span'));
+  boton.addEventListener('click', (evento) => {
+    // Sin esto el mapa también recibiría el clic.
+    evento.stopPropagation();
+    alPulsar();
+  });
+  return boton;
+}
+
+/** Rombo con rótulo en el centro de la alcaldía, desde donde se miden las distancias. */
+function marcaDeOrigen(documento: Document): HTMLElement {
+  const caja = documento.createElement('div');
+  caja.className = 'origen';
+  caja.setAttribute('role', 'img');
+  caja.setAttribute('aria-label', 'Centro de la alcaldía');
+  const rombo = documento.createElement('span');
+  rombo.className = 'origen__rombo';
+  const rotulo = documento.createElement('span');
+  rotulo.className = 'origen__rotulo';
+  rotulo.textContent = 'Centro';
+  caja.append(rombo, rotulo);
+  return caja;
+}
+
+export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar, alSeleccionar }) => {
   const documento = contenedor.ownerDocument;
   const [maplibre] = await Promise.all([import('maplibre-gl'), cargarEstilos(documento)]);
   // El worker se copia como asset: el empaquetador no puede deducir su ruta.
@@ -94,7 +123,7 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar }) => {
       type: 'geojson',
       data: puntos,
       cluster: true,
-      clusterRadius: 50,
+      clusterRadius: 60,
       clusterMaxZoom: 15,
     });
     mapa.addLayer({
@@ -166,6 +195,31 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar }) => {
     mapa.on('mouseleave', capa, () => (mapa.getCanvas().style.cursor = ''));
   }
 
+  const marcas = new Map<string, { boton: HTMLButtonElement; marker: Marker }>();
+  let origenMarcado: Marker | undefined;
+  let elegido: string | null = null;
+  let porEncuadrar: Limites | null = null;
+  let porCentrar: [number, number] | null = null;
+
+  // En móvil el mapa puede estar oculto; encuadrar sin tamaño daría un zoom erróneo.
+  const visible = () => contenedor.clientWidth > 0 && contenedor.clientHeight > 0;
+
+  /** Aplica lo pendiente cuando el mapa se ve. */
+  const ajustar = () => {
+    if (!visible()) return;
+    const limites = porEncuadrar;
+    const centro = porCentrar;
+    porEncuadrar = null;
+    porCentrar = null;
+    // MapLibre omite las animaciones si la persona pidió movimiento reducido.
+    if (limites) {
+      // Si además hay que centrar, el encuadre es inmediato para no interrumpirlo.
+      mapa.fitBounds(limites, { padding: 48, maxZoom: 15, animate: !centro });
+    }
+    if (centro) mapa.easeTo({ center: centro });
+  };
+  mapa.on('resize', ajustar);
+
   const cerrarConEsc = (evento: KeyboardEvent) => {
     if (evento.key === 'Escape') rotulo?.remove();
   };
@@ -175,11 +229,53 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar }) => {
     mostrar(nuevos) {
       // Antes de `load` aún no hay fuente; esa carga toma el último valor.
       puntos = nuevos;
+      rotulo?.remove();
       void fuente()?.setData(nuevos);
     },
     encuadrar(limites) {
-      // MapLibre omite la animación si la persona pidió movimiento reducido.
-      mapa.fitBounds(limites, { padding: 32, maxZoom: 15 });
+      porEncuadrar = limites;
+      if (!visible()) return;
+      // El contenedor pudo cambiar de tamaño sin que el mapa lo sepa todavía.
+      mapa.resize();
+      ajustar();
+    },
+    senalar(marcadores, origen, seleccion) {
+      const vigentes = new Set(marcadores.map(({ id }) => id));
+      for (const [id, marca] of marcas) {
+        if (vigentes.has(id)) continue;
+        marca.marker.remove();
+        marcas.delete(id);
+      }
+
+      for (const { id, numero, nombre, lat, lng, prefijo = 'Resultado' } of marcadores) {
+        let marca = marcas.get(id);
+        if (!marca) {
+          const boton = botonMarcador(documento, () => alSeleccionar(id));
+          const marker = new maplibre.Marker({ element: boton }).setLngLat([lng, lat]).addTo(mapa);
+          marca = { boton, marker };
+          marcas.set(id, marca);
+        }
+        // Se actualiza el mismo botón para no perder el foco al seleccionarlo.
+        marca.boton.firstElementChild!.textContent = String(numero);
+        marca.boton.setAttribute('aria-label', `${prefijo} ${numero}: ${nombre}`);
+        marca.boton.setAttribute('aria-pressed', String(id === seleccion));
+        // El elegido va encima; después, los primeros de la lista.
+        marca.boton.style.zIndex = String(id === seleccion ? 200 : 100 - numero);
+      }
+
+      origenMarcado?.remove();
+      origenMarcado = origen
+        ? new maplibre.Marker({ element: marcaDeOrigen(documento) })
+            .setLngLat([origen.lng, origen.lat])
+            .addTo(mapa)
+        : undefined;
+
+      if (seleccion !== elegido) {
+        elegido = seleccion;
+        const marcador = marcadores.find(({ id }) => id === seleccion);
+        porCentrar = marcador ? [marcador.lng, marcador.lat] : null;
+        ajustar();
+      }
     },
     destruir() {
       contenedor.removeEventListener('keydown', cerrarConEsc);

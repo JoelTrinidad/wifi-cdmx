@@ -11,7 +11,7 @@ class Vacia {}
 async function crear(url: string) {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([{ path: 'mapa', component: Vacia }]),
+      provideRouter([{ path: '**', component: Vacia }]),
       { provide: WifiRepository, useValue: { cargar: async () => DATASET_DE_PRUEBA } },
     ],
   });
@@ -44,17 +44,17 @@ describe('FiltroStore', () => {
     expect(store.visibles().length).toBe(3);
   });
 
-  it('al elegir una alcaldía la guarda en la URL sin cambiar de sección', async () => {
+  it('al elegir una alcaldía la guarda en la URL y lleva a Recomendación', async () => {
     const { store, router } = await crear('/mapa');
 
     await store.elegir('coyoacan');
 
-    expect(router.url).toBe('/mapa?alcaldia=coyoacan');
+    expect(router.url).toBe('/recomendacion?alcaldia=coyoacan');
     expect(store.visibles().length).toBe(1);
   });
 
-  it('al quitar el filtro limpia la URL', async () => {
-    const { store, router } = await crear('/mapa?alcaldia=coyoacan');
+  it('al quitar el filtro limpia la URL y vuelve a Mapa', async () => {
+    const { store, router } = await crear('/recomendacion?alcaldia=coyoacan');
 
     await store.elegir(null);
 
