@@ -16,28 +16,44 @@
       [valor]="filtro.alcaldia()"
       (cambio)="filtro.elegir($event)"
     />
+    <app-boton-ubicacion
+      [estado]="ubicacion.estado()"
+      [disponible]="ubicacion.disponible"
+      (usar)="filtro.usarUbicacion()"
+    />
 
-    @if (!filtro.alcaldia()) {
+    @if (!filtro.alcaldia() && !recomendacion.desdeUbicacion()) {
       <app-estado-panel tipo="sin-eleccion" [conAccion]="false" />
     } @else {
-      <button type="button" class="filtro-quitar boton" (click)="verTodaLaCiudad()">
-        Ver toda la ciudad
-      </button>
+      @if (filtro.alcaldia()) {
+        <button type="button" class="filtro-quitar boton" (click)="verTodaLaCiudad()">
+          Ver toda la ciudad
+        </button>
+      }
       <p class="origen secundario">
-        Desde el centro de la alcaldía · {{ nombreAlcaldia() }} (en línea recta)
+        @if (recomendacion.desdeUbicacion()) {
+          Desde tu ubicación (en línea recta)
+        } @else {
+          Desde el centro de la alcaldía · {{ nombreAlcaldia() }} (en línea recta)
+        }
       </p>
 
       @if (recomendacion.resultados().length === 0) {
-        <app-estado-panel tipo="vacio" (accion)="verTodaLaCiudad()" />
+        @if (recomendacion.desdeUbicacion()) {
+          <app-estado-panel tipo="sin-cercanos" [conAccion]="false" />
+        } @else {
+          <app-estado-panel tipo="vacio" (accion)="verTodaLaCiudad()" />
+        }
       } @else {
         <app-conmutador-vista [vista]="vista.vistaMovil()" (cambio)="vista.mostrar($event)" />
 
         <details>
           <summary>¿Cómo se ordena?</summary>
           <p>
-            La puntuación va de 0 a 100: 60 % por cercanía al centro de la alcaldía y 40 % por la
-            cantidad de puntos a menos de 250 m. Se muestran los 40 mejores sitios a menos de 1 km.
-            Solo considera cercanía y densidad.
+            La puntuación va de 0 a 100: 60 % por cercanía
+            {{ recomendacion.desdeUbicacion() ? 'a tu ubicación' : 'al centro de la alcaldía' }} y
+            40 % por la cantidad de puntos a menos de 250 m. Se muestran los 40 mejores sitios a
+            menos de 1 km. Solo considera cercanía y densidad.
           </p>
         </details>
 

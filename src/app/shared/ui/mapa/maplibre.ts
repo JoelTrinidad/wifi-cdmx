@@ -67,18 +67,21 @@ function botonMarcador(documento: Document, alPulsar: () => void): HTMLButtonEle
   return boton;
 }
 
-/** Rombo con rótulo en el centro de la alcaldía, desde donde se miden las distancias. */
-function marcaDeOrigen(documento: Document): HTMLElement {
+/**
+ * Marca con rótulo del lugar desde donde se miden las distancias: un círculo en la
+ * ubicación de la persona y un rombo en el centro de una alcaldía.
+ */
+function marcaDeOrigen(documento: Document, esUbicacion: boolean): HTMLElement {
   const caja = documento.createElement('div');
-  caja.className = 'origen';
+  caja.className = esUbicacion ? 'origen origen--ubicacion' : 'origen';
   caja.setAttribute('role', 'img');
-  caja.setAttribute('aria-label', 'Centro de la alcaldía');
-  const rombo = documento.createElement('span');
-  rombo.className = 'origen__rombo';
+  caja.setAttribute('aria-label', esUbicacion ? 'Tu ubicación' : 'Centro de la alcaldía');
+  const forma = documento.createElement('span');
+  forma.className = 'origen__forma';
   const rotulo = documento.createElement('span');
   rotulo.className = 'origen__rotulo';
-  rotulo.textContent = 'Centro';
-  caja.append(rombo, rotulo);
+  rotulo.textContent = esUbicacion ? 'Tu ubicación' : 'Centro';
+  caja.append(forma, rotulo);
   return caja;
 }
 
@@ -265,7 +268,7 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar, alSelecc
 
       origenMarcado?.remove();
       origenMarcado = origen
-        ? new maplibre.Marker({ element: marcaDeOrigen(documento) })
+        ? new maplibre.Marker({ element: marcaDeOrigen(documento, origen.esUbicacion === true) })
             .setLngLat([origen.lng, origen.lat])
             .addTo(mapa)
         : undefined;

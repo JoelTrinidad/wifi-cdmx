@@ -25,8 +25,8 @@ entender por qué se recomienda.**
   suroeste, oeste, noroeste): «180 m al noreste». Es en línea recta, no una ruta.
   - Por debajo de 1 km se redondea a 10 m («180 m»); desde 1 km, con un decimal
     («1.2 km»).
-- Siempre se dice desde dónde se mide: «Desde tu ubicación» o, sin ubicación y con
-  alcaldía elegida, «Desde el centro de la alcaldía».
+- Siempre se dice desde dónde se mide: con alcaldía elegida, «Desde el centro de la
+  alcaldía»; sin ella y con ubicación, «Desde tu ubicación».
 - Cifras y fechas se formatean con `Intl` en `es-MX` (fecha con día numérico, mes
   corto y año). Su salida puede variar según el motor («sep» o «sept») y se acepta
   tal cual: las pruebas no fijan esa cadena.
@@ -74,10 +74,12 @@ Reglas:
 - **Elegir alcaldía o ubicación** lleva a Recomendación: el mapa se filtra y aparece
   la lista. Para que ese cambio no sorprenda, el selector tiene una pista visible
   ligada con `aria-describedby`: «Al elegir verás los sitios recomendados.»
+- **Usar mi ubicación** quita la alcaldía elegida y recomienda en toda la ciudad desde
+  la ubicación. Si la persona navega mientras el navegador responde, no se la mueve.
 - **Volver a Mapa** conserva el filtro y muestra solo los puntos.
-- **Quitar el filtro.** «Ver toda la ciudad», o elegir «Todas las alcaldías» sin
-  ubicación, quita el filtro y lleva a Mapa. Con ubicación y «Todas las alcaldías»,
-  la recomendación abarca toda la ciudad desde la ubicación.
+- **Quitar el filtro.** «Ver toda la ciudad» quita el filtro y lleva a Mapa. Elegir
+  «Todas las alcaldías» hace lo mismo sin ubicación; con ubicación, la recomendación
+  abarca toda la ciudad desde ella.
 - **Dónde vive el filtro.** En un store de `core/`. La alcaldía también va en la URL
   (`?alcaldia=iztapalapa`) para que atrás y recargar la conserven. **La ubicación
   nunca va en la URL ni se guarda.**
@@ -245,6 +247,7 @@ Móvil · Favoritos            Escritorio · Favoritos
 | `app-nav-inferior` | — (igual que la barra) | — | Shell, móvil |
 | `app-selector-alcaldia` | `valor`, `alcaldias`, `deshabilitado` | `cambio` | `app-busqueda` |
 | `app-busqueda` | `alcaldia`, `origen`, `abierta`, `cargando` | `alcaldiaCambio`, `usarUbicacion`, `abrir`, `cerrar` | Mapa, Recomendación |
+| `app-boton-ubicacion` | `estado`, `disponible` | `usar` | Mapa, Recomendación |
 | `app-separador` | `etiqueta`, `nota?` | — | Mapa, Recomendación |
 | `app-datos-resumen` | `sitios`, `alcaldias`, `fecha` | — | Mapa |
 | `app-tarjeta-resultado` | `sitio`, `modo: 'resultado' \| 'favorito'`, `numero?` (en ambos modos), `distancia?` (con su rumbo, solo si hay origen), `recomendado`, `seleccionado`, `favorito`, `favoritoListo` | `seleccionar`, `alternarFavorito` | Recomendación, Favoritos, mapa móvil |

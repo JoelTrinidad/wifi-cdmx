@@ -24,6 +24,7 @@ interface Estado {
 }
 
 const SIN_CONEXION = 'Revisa tu conexión y vuelve a intentarlo.';
+const OTRO_ORIGEN = 'Elige una alcaldía y mediremos las distancias desde su centro.';
 
 const ESTADOS: Record<TipoEstado, Estado> = {
   'sin-favoritos': {
@@ -55,12 +56,27 @@ const ESTADOS: Record<TipoEstado, Estado> = {
   'sin-eleccion': {
     rol: 'status',
     titulo: 'Elige desde dónde buscar',
-    texto: 'Elige una alcaldía para ver los sitios más cercanos a su centro.',
+    texto: 'Usa tu ubicación o elige una alcaldía para ver los sitios más cercanos.',
     accion: 'Ver toda la ciudad',
   },
-  denegada: { rol: 'status', titulo: '', texto: '', accion: '' },
-  'sin-ubicacion': { rol: 'status', titulo: '', texto: '', accion: '' },
-  'sin-cercanos': { rol: 'status', titulo: '', texto: '', accion: '' },
+  denegada: {
+    rol: 'alert',
+    titulo: 'No tenemos permiso para usar tu ubicación',
+    texto: `${OTRO_ORIGEN} Para usar tu ubicación, activa el permiso en el navegador.`,
+    accion: '',
+  },
+  'sin-ubicacion': {
+    rol: 'alert',
+    titulo: 'No pudimos obtener tu ubicación',
+    texto: OTRO_ORIGEN,
+    accion: 'Reintentar',
+  },
+  'sin-cercanos': {
+    rol: 'status',
+    titulo: 'No hay sitios cerca de tu ubicación',
+    texto: 'Elige una alcaldía para ver los sitios desde su centro.',
+    accion: '',
+  },
   vacio: {
     rol: 'status',
     titulo: 'No hay sitios para mostrar',

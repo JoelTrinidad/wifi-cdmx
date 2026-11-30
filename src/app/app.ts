@@ -21,7 +21,7 @@ import type { WifiSite } from './core/wifi/wifi.model';
 import { BarraSuperior } from './shared/ui/barra-superior/barra-superior';
 import { EstadoPanel } from './shared/ui/estado-panel/estado-panel';
 import { Mapa } from './shared/ui/mapa/mapa';
-import type { Marcador } from './shared/ui/mapa/motor-mapa';
+import type { Marcador, Origen } from './shared/ui/mapa/motor-mapa';
 import { NavInferior } from './shared/ui/nav-inferior/nav-inferior';
 
 function marcadorDe(sitio: WifiSite, numero: number, prefijo?: string): Marcador {
@@ -77,9 +77,12 @@ export class App {
     this.vista.seccion() === 'favoritos' ? this.favoritos : this.recomendacion,
   );
 
-  protected readonly origen = computed(() =>
-    this.hayMarcadores() ? this.senalado().origen() : null,
-  );
+  protected readonly origen = computed<Origen | null>(() => {
+    const origen = this.hayMarcadores() ? this.senalado().origen() : null;
+    return origen && this.recomendacion.desdeUbicacion()
+      ? { ...origen, esUbicacion: true }
+      : origen;
+  });
   protected readonly seleccion = computed(() =>
     this.hayMarcadores() ? this.senalado().seleccion() : null,
   );

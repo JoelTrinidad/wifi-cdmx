@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+}
+
+app-estado-panel {
+  align-self: stretch;
+}
+
+p {
+  margin: 0;
+}
