@@ -1,6 +1,8 @@
 # Notas de uso de IA
 
-Registro de cómo se usó la IA (Claude Code) en el proyecto: qué propuesta se
+Registro de cómo se usó la IA en el proyecto: Claude en el chat, la herramienta de diseño
+de Claude y Claude Code. Coordiné el trabajo entre las tres, definí el alcance y las
+reglas, orienté el diseño y revisé cada propuesta antes de aceptarla. Aquí queda qué se
 aceptó tal cual y qué se reescribió o corrigió a mano.
 
 Las reglas con las que trabaja la IA están en [CLAUDE.md](CLAUDE.md) y la fuente de
@@ -8,16 +10,17 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
 
 ## Planeación
 
-- **En qué apoyó la IA:** con Claude se evaluaron los proyectos y el stack, y se
-  prepararon el plan de trabajo, la guía de commits y los prompts.
+- **En qué apoyó la IA:** Claude recomendó un proyecto y el stack; evalué los proyectos
+  por mi cuenta antes de decidir. Con Claude se prepararon el plan de trabajo, la guía de
+  commits y los prompts.
 - **Qué se ajustó:** se pidió partir de la estructura que genera Angular CLI y
   trabajar con TDD, ramas y CI en cada pull request.
 
 ## Diseño
 
 - **Qué se aceptó:** la maqueta se creó en conjunto con la herramienta de diseño de
-  Claude, a partir de indicaciones propias y con aprobación final; con base en ella,
-  Claude Code redactó `DISENO.md`.
+  Claude, a partir de referencias que busqué e indicaciones propias, y con aprobación
+  final; con base en ella, Claude Code redactó `DISENO.md`.
 - **Qué se corrigió tras revisarlo:**
   - Los nombres de programa en la interfaz.
   - Cómo distinguir sitios con el mismo «Programa · Alcaldía»: por su número.
@@ -95,9 +98,10 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
 - **En qué apoyó la IA:** Claude generó pruebas, código y README de la puntuación, la
   lista, los marcadores y la vista móvil, en pasos con TDD. Claude Code revisó cada paso.
 - **Heurística:** una función pura, sin modelo de lenguaje. Toma los sitios a menos de
-  1 km del centro de la alcaldía y calcula `100 × (0.6 × cercanía + 0.4 × densidad)`; la
-  densidad cuenta los puntos a 250 m en escala logarítmica. La razón junta dos frases
-  con umbrales fijos: «Muy cerca» hasta 250 m, «Cerca» hasta 600 m o «Más lejos»; muchos
+  1 km del origen (el centro de la alcaldía o la ubicación de la persona) y calcula
+  `100 × (0.6 × cercanía + 0.4 × densidad)`; la densidad cuenta los puntos a 250 m en
+  escala logarítmica respecto al candidato más denso. La razón junta dos frases con
+  umbrales fijos: «Muy cerca» hasta 250 m, «Cerca» hasta 600 m o «Más lejos»; muchos
   puntos desde 20, densidad media desde 10 o pocos.
 - **Por qué así:** cada frase se puede comprobar con los datos y no habla de velocidad ni
   disponibilidad, que el conjunto no mide.
@@ -128,7 +132,11 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
   mapa; el selector no se contrae en «Cambiar»; selector y
   paginador no son fijos; si los favoritos no cargan, la estrella se desactiva y dice por
   qué.
-- **Riesgos:** borrar los datos del navegador borra los favoritos, y la vista lo avisa.
+- **Qué corrigió la IA al verificar:**
+  - Un favorito que no se podía quitar volvía en otro lugar y sin el foco.
+  - A 320 px, el aviso de error tapaba la estrella enfocada.
+- **Riesgos:** al borrar los datos del navegador se pierde el acceso a los favoritos, y
+  la vista lo avisa.
   La configuración web de Firebase es pública; el acceso lo limitan las reglas. Sin App
   Check, cualquiera puede crear sesiones anónimas: las reglas limitan dueño y forma, no
   cantidad.
@@ -148,3 +156,18 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
   - En móvil, el aviso de ubicación quedaba fuera de la vista.
 - **Riesgo:** la precisión depende del dispositivo. Lejos de la ciudad no hay sitios en
   el radio y la app propone elegir una alcaldía.
+
+## Revisión final
+
+- **En qué apoyó la IA:** antes de entregar, Claude revisó una copia limpia del repo y la
+  app a 1280, 360 y 320 px, corrió axe-core y completó el README, como paquete de pasos.
+- **Qué corrigió:**
+  - Al reintentar no se avisaba la carga y el foco se perdía.
+  - El inicio mostraba dos veces el total de sitios.
+  - En móvil, «Ver mapa» saltaba un nivel de encabezado.
+  - `DISENO.md` describía partes que no se construyeron; se alineó con la app.
+  - La CI no revisaba el formato.
+- **Cómo se verificó:** las pruebas del reintento fallaban antes del cambio y no se
+  modificó ninguna que ya existía; pruebas, lint, formato y build en cada paso.
+- **Riesgo revisado:** `npm audit` señala `@grpc/grpc-js`, que no llega al navegador; no
+  se aplicó la corrección, que baja `firebase` de versión mayor.
