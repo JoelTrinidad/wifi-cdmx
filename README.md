@@ -70,16 +70,24 @@ npm run test:tools      # pruebas del ETL
 npm run typecheck:tools # tipos de tools/
 ```
 
+**Reglas de Firestore:** se prueban contra el emulador local, que requiere Java 21 y
+descarga su binario la primera vez. No usa el proyecto real ni pide iniciar sesión.
+
+```bash
+npm run test:rules
+```
+
 **Integración continua:** [GitHub Actions](.github/workflows/ci.yml) corre `npm ci`,
-lint, pruebas y build de la app, y tipos y pruebas de `tools/`, en cada pull request a
-`main` y en cada push a `main`, con la versión de Node de `.nvmrc`.
+lint, pruebas y build de la app, tipos y pruebas de `tools/` y, en un trabajo aparte,
+las pruebas de las reglas, en cada pull request a `main` y en cada push a `main`, con la
+versión de Node de `.nvmrc`.
 
 **Despliegue en Firebase Hosting** (proyecto `wifi-cdmx-a50b8`):
 
 ```bash
 npx firebase login                     # una sola vez
 npm run build
-npx firebase deploy --only hosting
+npx firebase deploy --only firestore:rules,hosting
 ```
 
 Para probar la configuración de Hosting en local, sin desplegar:
@@ -131,10 +139,12 @@ Dependencias principales:
 | Vitest y jsdom                             | Pruebas unitarias con el builder de Angular             |
 | ESLint, angular-eslint y typescript-eslint | Lint de TypeScript y plantillas, incluida accesibilidad |
 | Prettier                                   | Formato                                                 |
-| firebase-tools                             | Despliegue en Firebase Hosting                          |
+| firebase-tools                             | Despliegue y emulador de Firestore                      |
 | read-excel-file                            | Lectura del XLSX oficial en el ETL                      |
 | maplibre-gl                                | Mapa vectorial con agrupación de puntos                 |
 | @types/node                                | Tipos de Node para `tools/`                             |
+| firebase                                   | Sesión anónima y Firestore                              |
+| @firebase/rules-unit-testing               | Pruebas de las reglas de Firestore                      |
 
 ## Modelo de datos
 
@@ -228,6 +238,17 @@ avisa qué marcador se pulsó.
    del paquete inicial.
 4. **Adaptador para el mapa:** permite probar el comportamiento sin WebGL y cambiar de
    librería tocando un archivo.
+
+## Seguridad y validaciones
+
+- **Datos del mapa:** `sites.json` y `meta.json` se validan en tiempo de ejecución antes
+  de usarse.
+- **Reglas de Firestore** ([`firestore.rules`](firestore.rules)): cada sesión solo lee,
+  guarda y quita los documentos de `users/{uid}/favorites` con su propio `uid`. Al
+  guardar se exigen exactamente los campos `siteId`, `alcaldia`, `lat`, `lng` y
+  `createdAt`: id igual al del documento, alcaldía conocida, coordenadas en rango y fecha
+  puesta por el servidor. Todo lo demás queda denegado.
+- **Credenciales:** el repo no contiene credenciales de servidor.
 
 ## Rendimiento
 
