@@ -44,14 +44,24 @@ Requiere Node 26 y npm. Si usas nvm, `nvm install` toma la versión del proyecto
 ```bash
 npm ci        # instala dependencias
 npm start     # servidor de desarrollo en http://localhost:4200
-npm test      # pruebas con Vitest
+npm test      # pruebas de la app con Vitest
 npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en plantillas
 npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
+**Datos:** `public/data/` está versionado, así que la app no necesita correr el ETL.
+Para regenerarlo desde `data/raw/wifi.xlsx`:
+
+```bash
+npm run etl             # genera public/data/ y tools/etl/report.md
+npm run etl:profile     # resume filas, vacíos, coordenadas y valores de la hoja
+npm run test:tools      # pruebas del ETL
+npm run typecheck:tools # tipos de tools/
+```
+
 **Integración continua:** [GitHub Actions](.github/workflows/ci.yml) corre `npm ci`,
-lint, pruebas y build en cada pull request a `main` y en cada push a `main`, con la
-versión de Node de `.nvmrc`.
+lint, pruebas y build de la app, y tipos y pruebas de `tools/`, en cada pull request a
+`main` y en cada push a `main`, con la versión de Node de `.nvmrc`.
 
 **Despliegue en Firebase Hosting** (proyecto `wifi-cdmx-a50b8`):
 
@@ -85,14 +95,21 @@ src/
 │   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
 │   │                        # área del mapa y navegación inferior
 │   ├── app.routes.ts        # Rutas con carga diferida
+│   ├── core/wifi/           # Contrato de datos que comparten la app y el ETL
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
 │   └── shared/ui/           # Componentes de presentación: barra-superior, nav-inferior
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
 └── styles/_medios.scss      # Punto de corte compartido por todos los estilos
+tools/etl/                   # ETL en Node: del XLSX oficial al JSON estático
+data/raw/wifi.xlsx           # Archivo oficial, sin cambios
+public/data/                 # Salida del ETL: sites.json y meta.json
 ```
 
 - **Separación entre features:** una feature no importa a otra.
 - **`shared/ui/`:** recibe datos por inputs y no depende de servicios de datos.
+- **`tools/etl/`:** de la app solo importa archivos `*.model.ts`, que son TypeScript sin
+  Angular ni Firebase. Así el contrato de datos es uno solo y el ETL no depende del
+  framework.
 - **Estilos:** los comunes son globales. Así cada componente solo lleva lo suyo y queda
   dentro del presupuesto de estilos por componente.
 
@@ -104,6 +121,44 @@ Dependencias de desarrollo principales:
 | ESLint, angular-eslint y typescript-eslint | Lint de TypeScript y plantillas, incluida accesibilidad |
 | Prettier                                   | Formato                                                 |
 | firebase-tools                             | Despliegue en Firebase Hosting                          |
+| read-excel-file                            | Lectura del XLSX oficial en el ETL                      |
+| @types/node                                | Tipos de Node para `tools/`                             |
+
+## Modelo de datos
+
+Los puntos Wi-Fi no se guardan en Firestore ni se consultan al portal: la app lee dos
+JSON estáticos que el ETL genera desde el XLSX oficial. El contrato está en
+[`wifi.model.ts`](src/app/core/wifi/wifi.model.ts).
+
+- **Sitio:** un lugar en el mapa. Agrupa los puntos de acceso que comparten coordenada a
+  6 decimales (unos 11 cm) y guarda su alcaldía, sus programas y cuántos puntos tiene.
+- **Id del sitio:** sale de la coordenada, por ejemplo `19.253486_-99.244716`. Regenerar
+  los datos no cambia el id de un sitio que conserva su coordenada.
+- **Alcaldía:** uno de 16 identificadores sin acentos, como `alvaro-obregon`, con su
+  nombre visible aparte.
+
+Archivos:
+
+- **`public/data/sites.json`** (829 kB, 188 kB con gzip): catálogos de alcaldías y
+  programas, y un arreglo por sitio, `[lat, lng, alcaldía, programas, puntos de acceso]`.
+  Alcaldía y programas son índices a los catálogos, para no repetir nombres miles de
+  veces.
+- **`public/data/meta.json`** (1 kB): fecha del conjunto y centro de cada alcaldía,
+  calculado como la mediana de sus sitios para que uno lejano no lo desplace.
+
+**Limpieza:** de 35,350 filas quedan 34,981 puntos válidos en 27,486 sitios.
+
+- **Descartadas (4):** 2 con la longitud sin decimales y 2 fuera de la ciudad.
+- **Excluidas (365):** registros de transporte apilados en una sola coordenada que no
+  ubica un lugar real.
+- **Normalizadas:** 7 coordenadas que llegan como texto y las variantes de escritura de
+  las alcaldías.
+- **Por revisar (8):** sitios cuya alcaldía no aparece entre sus 15 vecinos más
+  cercanos. Se conservan.
+
+El detalle de cada corrida está en [`tools/etl/report.md`](tools/etl/report.md); las
+reglas y la fuente, en [`tools/etl/README.md`](tools/etl/README.md). `public/data/` es
+una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.0.
 
 ## Estado y navegación
 

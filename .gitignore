@@ -44,8 +44,10 @@ __screenshots__/
 Thumbs.db
 
 # Datos, credenciales y Firebase
-/data/raw/
+/data/raw/*
+!/data/raw/wifi.xlsx
 .env*
 serviceAccount*.json
+*-firebase-adminsdk-*.json
 /.firebase/
 *-debug.log

@@ -1,0 +1,69 @@
+{
+  "datasetDate": "2025-09-08",
+  "centers": {
+    "alvaro-obregon": {
+      "lat": 19.365222,
+      "lng": -99.215258
+    },
+    "azcapotzalco": {
+      "lat": 19.4829,
+      "lng": -99.186606
+    },
+    "benito-juarez": {
+      "lat": 19.380493,
+      "lng": -99.159137
+    },
+    "coyoacan": {
+      "lat": 19.327145,
+      "lng": -99.147193
+    },
+    "cuajimalpa": {
+      "lat": 19.356752,
+      "lng": -99.2914
+    },
+    "cuauhtemoc": {
+      "lat": 19.432524,
+      "lng": -99.144944
+    },
+    "gustavo-a-madero": {
+      "lat": 19.488414,
+      "lng": -99.11474
+    },
+    "iztacalco": {
+      "lat": 19.395674,
+      "lng": -99.090436
+    },
+    "iztapalapa": {
+      "lat": 19.350918,
+      "lng": -99.05835
+    },
+    "magdalena-contreras": {
+      "lat": 19.312405,
+      "lng": -99.244677
+    },
+    "miguel-hidalgo": {
+      "lat": 19.438,
+      "lng": -99.192464
+    },
+    "milpa-alta": {
+      "lat": 19.192811,
+      "lng": -99.021381
+    },
+    "tlahuac": {
+      "lat": 19.291078,
+      "lng": -99.034059
+    },
+    "tlalpan": {
+      "lat": 19.28054,
+      "lng": -99.17765
+    },
+    "venustiano-carranza": {
+      "lat": 19.429333,
+      "lng": -99.107281
+    },
+    "xochimilco": {
+      "lat": 19.25573,
+      "lng": -99.105376
+    }
+  }
+}
