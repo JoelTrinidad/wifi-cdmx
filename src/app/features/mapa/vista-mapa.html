@@ -22,7 +22,10 @@
       [disponible]="ubicacion.disponible"
       (usar)="filtro.usarUbicacion()"
     />
-    <p class="filtro-total secundario" role="status">{{ totalFiltrado() }}</p>
+    <!-- Sin filtro el resumen ya da el total: queda solo para anunciar que se quitó. -->
+    <p class="filtro-total secundario" role="status" [class.sr-only]="!filtro.alcaldia()">
+      {{ totalFiltrado() }}
+    </p>
     @if (filtro.alcaldia()) {
       <button type="button" class="filtro-quitar boton" (click)="verTodaLaCiudad()">
         Ver toda la ciudad

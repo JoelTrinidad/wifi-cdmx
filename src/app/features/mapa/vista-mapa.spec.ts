@@ -62,6 +62,20 @@ describe('VistaMapa', () => {
     expect(total?.textContent?.trim()).toBe('1 sitio en Coyoacán');
   });
 
+  it('sin filtro no repite en pantalla el total que ya muestra el resumen', async () => {
+    const { fixture, raiz } = crear(async () => DATASET_DE_PRUEBA);
+    await fixture.whenStable();
+    const total = raiz.querySelector('.filtro-total');
+    expect(total?.classList).toContain('sr-only');
+
+    const select = raiz.querySelector('select');
+    if (select) select.value = 'coyoacan';
+    select?.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    expect(total?.classList).not.toContain('sr-only');
+  });
+
   it('«Ver toda la ciudad» quita el filtro y deja el foco en el selector', async () => {
     const { fixture, raiz } = crear(async () => DATASET_DE_PRUEBA);
     document.body.append(raiz);

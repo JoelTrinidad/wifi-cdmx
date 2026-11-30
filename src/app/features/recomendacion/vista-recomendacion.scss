@@ -48,11 +48,12 @@ details[open] summary::before {
   list-style: none;
 }
 
-// En móvil, «Ver mapa» deja solo el conmutador y la tarjeta elegida sobre el mapa. El
-// encabezado sigue disponible para lectores de pantalla.
+// En móvil, «Ver mapa» deja solo el conmutador y la tarjeta elegida sobre el mapa. Los
+// encabezados siguen disponibles para lectores de pantalla, sin saltar niveles.
 :host(.ver-mapa) {
   @media #{$movil} {
-    h2 {
+    h2,
+    .lista-titulo {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -67,7 +68,6 @@ details[open] summary::before {
     .origen,
     details,
     app-estado-panel:not(.aviso),
-    .lista-titulo,
     li:not(.seleccionado),
     app-paginador {
       display: none;
