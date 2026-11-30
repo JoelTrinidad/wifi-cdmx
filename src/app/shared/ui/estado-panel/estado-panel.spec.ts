@@ -32,6 +32,13 @@ describe('EstadoPanel', () => {
       'La lista sigue funcionando: puedes revisar resultados y guardar favoritos.',
       'Reintentar mapa',
     ],
+    [
+      'sin-eleccion',
+      'status',
+      'Elige desde dónde buscar',
+      'Elige una alcaldía para ver los sitios más cercanos a su centro.',
+      'Ver toda la ciudad',
+    ],
   ] as const)('muestra el estado %s con su rol y sus textos', async (tipo, rol, ...textos) => {
     const { raiz } = await crear(tipo);
     const [titulo, texto, accion] = textos;

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-export type TipoEstado = 'vacio' | 'error-datos' | 'error-mapa';
+export type TipoEstado = 'vacio' | 'error-datos' | 'error-mapa' | 'sin-eleccion';
 
 interface Estado {
   /** `alert` interrumpe al lector de pantalla; solo lo usan los errores. */
@@ -11,6 +11,7 @@ interface Estado {
 }
 
 const ESTADOS: Record<TipoEstado, Estado> = {
+  'sin-eleccion': { rol: 'status', titulo: '', texto: '', accion: '' },
   vacio: {
     rol: 'status',
     titulo: 'No hay sitios para mostrar',
