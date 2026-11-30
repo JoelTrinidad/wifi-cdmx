@@ -7,7 +7,9 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "etl:profile": "node tools/etl/profile.ts",
+    "typecheck:tools": "tsc -p tools/tsconfig.json"
   },
   "private": true,
   "packageManager": "npm@11.20.0",
@@ -26,13 +28,16 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "firebase-tools": "^15.37.0",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
+    "read-excel-file": "^9.3.20",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"
-  }
+  },
+  "type": "module"
 }
