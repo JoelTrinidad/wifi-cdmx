@@ -1,0 +1,17 @@
+@use 'medios' as *;
+
+h2 {
+  margin: 0;
+
+  // El titular no cabe en móvil; se conserva para lectores de pantalla y como destino
+  // del foco al cambiar de sección.
+  @media #{$movil} {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

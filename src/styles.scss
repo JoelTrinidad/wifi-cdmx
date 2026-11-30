@@ -1,1 +1,270 @@
-/* You can add global styles to this file, and also import other style files */
+// Estilos globales: tokens, reset, foto de fondo, recuadro de vidrio, foco, utilidades,
+// botón y tipografía. Viven aquí para que cada componente solo lleve lo suyo y no rebase
+// el presupuesto de estilos por componente.
+
+@use 'medios' as *;
+
+// ---------------------------------------------------------------------------
+// Tokens
+// ---------------------------------------------------------------------------
+:root {
+  // Vidrio
+  // Con menos opacidad, el texto pierde contraste AA sobre la foto.
+  --vidrio: rgba(16, 21, 28, 0.72);
+  --vidrio-solido: rgba(16, 21, 28, 0.94);
+  // Solo decorativo: su 2.3:1 no llega al 3:1 que pide el borde de un control.
+  --vidrio-borde: rgba(255, 255, 255, 0.28);
+  --velo: rgba(0, 0, 0, 0.45);
+  --velo-inferior: rgba(0, 0, 0, 0.35);
+  --superficie: rgba(255, 255, 255, 0.08);
+  --hueso: rgba(255, 255, 255, 0.2);
+  --vidrio-blur: 24px;
+  --vidrio-blur-movil: 12px;
+
+  // Texto sobre vidrio
+  --texto: #ffffff;
+  --texto-secundario: #e3e8ef;
+  --texto-deshabilitado: #aeb7c4;
+
+  // Acento (solo sobre vidrio)
+  --primario: #a9d3ff;
+  --recomendado: #ffd08a;
+
+  // Controles
+  --borde-control: #c5cdd8; // Sobre vidrio.
+  --borde-control-claro: #5b6675; // Sobre claro, donde --borde-control no llega a 3:1.
+  --boton-fondo: #ffffff;
+  --boton-texto: #10151c;
+  --foco: var(--primario);
+  --foco-claro: var(--barra-activo);
+  --toque-min: 44px;
+
+  // Barra
+  --barra: rgba(255, 255, 255, 0.88);
+  --barra-texto: #1a1f26;
+  --barra-activo: #0b5cad;
+
+  // Fondo y mapa
+  --foto-pendiente: #9aa0a6;
+  --mapa-fondo: #edefea;
+  --mapa-calle: #ffffff;
+  --mapa-avenida: #d6dad3;
+  --mapa-parque: #d5e2d0;
+  --mapa-agua: #cddce6;
+  --mapa-grupo: #174a7e;
+
+  // Forma y espacio (múltiplos de 4 px)
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --radio-recuadro: 24px;
+  --radio-tarjeta: 14px;
+  --radio-pildora: 9999px;
+
+  // Tipografía, en rem para respetar el tamaño de letra del navegador
+  --font-sistema: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --text-titular: 400 2.625rem / 3.125rem var(--font-serif); // 42/50
+  --text-titulo: 700 1.125rem / 1.5rem var(--font-sistema); // 18/24
+  --text-cuerpo: 400 1rem / 1.5rem var(--font-sistema); // 16/24
+  --text-secundario: 400 0.875rem / 1.25rem var(--font-sistema); // 14/20, mínimo para contenido.
+  --text-nota: 400 0.75rem / 1rem var(--font-sistema); // 12/16, solo textos auxiliares.
+}
+
+// ---------------------------------------------------------------------------
+// Reset
+// ---------------------------------------------------------------------------
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font: var(--text-cuerpo);
+  color: var(--texto);
+  -webkit-font-smoothing: antialiased;
+
+  // Foto decorativa con velo; mientras carga se ve el color neutro. La primera
+  // background-image es el respaldo para navegadores sin image-set() con type().
+  background-color: var(--foto-pendiente);
+  background-image:
+    linear-gradient(var(--velo), var(--velo-inferior)), url('/img/cdmx-escritorio.webp');
+  background-image:
+    linear-gradient(var(--velo), var(--velo-inferior)),
+    image-set(
+      url('/img/cdmx-escritorio.avif') type('image/avif'),
+      url('/img/cdmx-escritorio.webp') type('image/webp')
+    );
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  @media #{$movil} {
+    background-image:
+      linear-gradient(var(--velo), var(--velo-inferior)), url('/img/cdmx-movil.webp');
+  }
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+// ---------------------------------------------------------------------------
+// Foco y utilidades
+// ---------------------------------------------------------------------------
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+// Sobre superficies claras el anillo claro no se distingue; se usa el oscuro.
+.superficie-clara :focus-visible {
+  outline-color: var(--foco-claro);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Recuadro de vidrio. El desenfoque va en ::before porque, aplicado al recuadro mismo,
+// anularía el desenfoque propio de la barra que lleva dentro.
+// ---------------------------------------------------------------------------
+.recuadro {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--radio-recuadro);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--vidrio);
+    -webkit-backdrop-filter: blur(var(--vidrio-blur));
+    backdrop-filter: blur(var(--vidrio-blur));
+
+    @media #{$movil} {
+      -webkit-backdrop-filter: blur(var(--vidrio-blur-movil));
+      backdrop-filter: blur(var(--vidrio-blur-movil));
+    }
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .recuadro::before {
+    background: var(--vidrio-solido);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .recuadro::before {
+    background: var(--vidrio-solido);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Botón
+// ---------------------------------------------------------------------------
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: var(--toque-min);
+  min-width: var(--toque-min);
+  padding: 0 20px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  font-weight: 600;
+  text-decoration: none;
+
+  &--principal {
+    background: var(--boton-fondo);
+    border-color: var(--boton-fondo);
+    color: var(--boton-texto);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    border-style: dashed;
+    border-color: var(--texto-deshabilitado);
+    background: transparent;
+    color: var(--texto-deshabilitado);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tipografía
+// ---------------------------------------------------------------------------
+.titular {
+  font: var(--text-titular);
+  text-wrap: balance;
+}
+
+.titulo {
+  font: var(--text-titulo);
+}
+
+.cuerpo {
+  font: var(--text-cuerpo);
+}
+
+.secundario {
+  font: var(--text-secundario);
+}
+
+.nota {
+  font: var(--text-nota);
+}
+
+// ---------------------------------------------------------------------------
+// Movimiento reducido
+// ---------------------------------------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

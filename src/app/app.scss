@@ -1,0 +1,106 @@
+@use 'medios' as *;
+
+// Escritorio: recuadro centrado de hasta 1152 × 680 con 24 px de margen.
+// Con poca altura, el recuadro conserva un mínimo y la página se desplaza.
+:host {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--espacio-5);
+
+  // En móvil el recuadro ocupa todo el ancho; con place-items: center se encogería al
+  // ancho de su contenido.
+  @media #{$movil} {
+    place-items: stretch;
+    padding: var(--espacio-2);
+  }
+}
+
+.saltar {
+  position: absolute;
+  top: var(--espacio-2);
+  left: var(--espacio-2);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-min);
+  padding: 0 var(--espacio-4);
+  border-radius: var(--radio-pildora);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--espacio-4)));
+
+  &:focus {
+    transform: none;
+    outline-color: var(--foco-claro);
+  }
+}
+
+.shell {
+  display: grid;
+  grid-template-areas:
+    'barra barra'
+    'panel mapa';
+  grid-template-columns: minmax(360px, 2fr) minmax(0, 3fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--espacio-4);
+  width: min(1152px, 100%);
+  height: min(680px, 100dvh - 2 * var(--espacio-5));
+  min-height: 30rem;
+  padding: calc(var(--espacio-5) - 1px); // Resta 1 px por el borde.
+
+  @media #{$movil} {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-2);
+    width: auto;
+    height: calc(100dvh - 2 * var(--espacio-2));
+    padding: calc(var(--espacio-3) - 1px);
+  }
+}
+
+.shell__barra {
+  grid-area: barra;
+  justify-self: center;
+
+  @media #{$movil} {
+    flex: none;
+  }
+}
+
+.shell__panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+
+  @media #{$movil} {
+    flex: 0 1 auto;
+  }
+}
+
+.shell__mapa {
+  grid-area: mapa;
+  min-height: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--mapa-fondo);
+
+  // En móvil el mapa ocupa la altura que deja el panel.
+  @media #{$movil} {
+    flex: 1 1 10rem;
+  }
+}
+
+.shell__nav {
+  display: none;
+
+  @media #{$movil} {
+    display: block;
+    flex: none;
+  }
+}
