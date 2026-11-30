@@ -68,6 +68,8 @@ cuesta mucho para lo que suma.
    y validaciones; Rendimiento; Accesibilidad; Uso de IA (5 a 8 puntos: apoyo y
    motivo, aceptado y reescrito, riesgos y mitigación, resumen de prompts,
    lecciones); Limitaciones y siguientes pasos.
+10. Los comentarios del código explican el porqué; sin referencias a documentos,
+    secciones, etapas ni trabajo futuro.
 
 ## Commits
 

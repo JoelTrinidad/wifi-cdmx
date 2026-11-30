@@ -1,0 +1,10 @@
+<header class="barra superficie-clara">
+  <h1 class="barra__nombre">Wi-Fi CDMX</h1>
+  <nav class="barra__menu" aria-label="Secciones">
+    @for (seccion of secciones; track seccion.ruta) {
+      <a [routerLink]="seccion.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page">
+        {{ seccion.nombre }}
+      </a>
+    }
+  </nav>
+</header>

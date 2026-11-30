@@ -1,0 +1,4 @@
+// Punto de corte único: 50em equivale a 800 px con el tamaño de letra por defecto.
+// Al estar en em, el zoom alto y el texto ampliado también activan la composición móvil.
+$movil: '(width < 50em)';
+$escritorio: '(width >= 50em)';

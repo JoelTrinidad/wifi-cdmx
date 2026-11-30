@@ -49,6 +49,26 @@ npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en 
 npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
+## Accesibilidad
+
+Meta: WCAG 2.2 AA.
+
+- **«Saltar al panel»** es el primer elemento enfocable y lleva el foco al panel
+  principal.
+- **Estructura:** un `h1` con el nombre de la app, una navegación «Secciones» y un
+  `main` para el panel. La sección activa lleva `aria-current="page"`, negrita y
+  subrayado.
+- **Foco visible:** anillo de 3 px, claro sobre el vidrio y oscuro sobre la barra.
+- **Tamaño de los controles:** cada uno mide al menos 44 × 44 px.
+- **Reflujo:** por debajo de 50em (800 px) se usa la composición móvil, también con zoom
+  alto o texto ampliado. A 320 px no hay desplazamiento horizontal. El texto usa
+  unidades `rem`.
+- **Preferencias del sistema:** con `prefers-reduced-transparency` o sin
+  `backdrop-filter`, el vidrio pasa a fondo sólido. Con `prefers-reduced-motion` se
+  quitan las transiciones.
+- **Idioma:** el documento declara `lang="es-MX"`.
+- **Lint:** revisa las reglas de accesibilidad de angular-eslint en las plantillas.
+
 ## Uso de IA
 
 El registro de cómo se usó la IA está en [NOTAS_IA.md](NOTAS_IA.md).
