@@ -10,7 +10,8 @@
     "lint": "ng lint",
     "etl:profile": "node tools/etl/profile.ts",
     "typecheck:tools": "tsc -p tools/tsconfig.json",
-    "test:tools": "vitest run --dir tools"
+    "test:tools": "vitest run --dir tools",
+    "etl": "node tools/etl/main.ts"
   },
   "private": true,
   "packageManager": "npm@11.20.0",
