@@ -1,1 +1,62 @@
 <h2 class="titulo" tabindex="-1">Favoritos</h2>
+
+@if (favoritos.estado() === 'cargando') {
+  <app-esqueleto-lista texto="Cargando favoritos…" [filas]="3" />
+} @else if (favoritos.estado() === 'error') {
+  <app-estado-panel tipo="error-favoritos" (accion)="favoritos.reintentarCarga()" />
+} @else if (favoritos.estado() === 'vacio') {
+  <app-estado-panel tipo="sin-favoritos" (accion)="irARecomendacion()" />
+} @else if (datos.estado() === 'cargando') {
+  <app-esqueleto-lista texto="Cargando sitios…" [filas]="3" />
+} @else if (datos.estado() === 'error') {
+  <app-estado-panel tipo="error-datos" (accion)="datos.reintentar()" />
+} @else {
+  <p class="nota secundario">Tus favoritos se guardan en este navegador.</p>
+  @if (lista.origen()) {
+    <p class="origen secundario">
+      Distancias desde el centro de la alcaldía · {{ nombreAlcaldia() }} (en línea recta)
+    </p>
+  }
+
+  @if (hayEnElMapa()) {
+    <app-conmutador-vista [vista]="vista.vistaMovil()" (cambio)="vista.mostrar($event)" />
+  }
+
+  <h3 class="sr-only">Sitios guardados</h3>
+  <ul class="favoritos" role="list">
+    @for (elemento of lista.elementos(); track elemento.favorito.siteId; let posicion = $index) {
+      <li
+        [attr.data-sitio]="elemento.favorito.siteId"
+        [class.seleccionado]="elemento.favorito.siteId === lista.seleccion()"
+      >
+        <app-tarjeta-resultado
+          modo="favorito"
+          [sitio]="elemento.sitio"
+          [alcaldia]="elemento.favorito.alcaldia"
+          [numero]="elemento.numero"
+          [distancia]="elemento.distancia"
+          [seleccionado]="elemento.favorito.siteId === lista.seleccion()"
+          [favorito]="true"
+          [favoritoListo]="true"
+          (seleccionar)="lista.seleccionar(elemento.favorito.siteId)"
+          (alternarFavorito)="quitar(elemento, posicion)"
+        />
+      </li>
+    }
+  </ul>
+}
+
+@if (favoritos.fallo(); as fallo) {
+  <app-estado-panel
+    variante="aviso"
+    [tipo]="fallo.guardar ? 'error-guardar' : 'error-quitar'"
+    (accion)="reintentar(fallo)"
+    (cerrar)="cerrarAviso(fallo)"
+  />
+}
+
+<p class="sr-only" aria-live="polite">
+  @for (aviso of [favoritos.anuncio()]; track aviso.vez) {
+    <span>{{ aviso.texto }}</span>
+  }
+</p>

@@ -241,10 +241,14 @@ permiten reconocer un favorito cuyo sitio ya no esté en los datos.
 - **`FavoritosStore`:** carga los favoritos cuando una vista los pide. Un cambio se ve de
   inmediato; si la escritura falla, se revierte y queda disponible para reintentar. Las
   escrituras de un mismo sitio van en orden.
+- **`ListaFavoritosStore`:** cruza cada favorito con los datos del mapa, lo numera,
+  calcula su distancia si hay una alcaldía elegida y guarda el seleccionado. Un favorito
+  cuyo sitio ya no está en los datos no lleva número ni marcador.
 - **`VistaStore`:** la sección activa y, en móvil, si se ve el mapa o la lista. Ocultar el
   mapa es solo CSS: no se destruye.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
-  (`role="alert"`) y mensaje de lista vacía (`role="status"`).
+  (`role="alert"`) y mensaje de lista vacía (`role="status"`). Si un favorito no se puede
+  guardar o quitar, un aviso al pie de la lista permite reintentar o cerrar.
 
 **Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell,
 recibe por inputs los puntos, el encuadre, los marcadores, el origen y la selección, y
@@ -259,6 +263,8 @@ avisa qué marcador se pulsó.
 - En Recomendación, los puntos se cambian por marcadores numerados que corresponden a las
   tarjetas de la página, con un rombo en el centro de la alcaldía. Elegir en la lista
   centra el mapa; elegir en el mapa resalta la tarjeta.
+- En Favoritos se señalan igual los sitios guardados. Sin favoritos se muestran los
+  puntos de la ciudad.
 
 ## Decisiones técnicas
 
@@ -290,6 +296,8 @@ avisa qué marcador se pulsó.
 
 - El paquete inicial no incluye MapLibre; se descarga cuando el navegador queda libre.
 - La lista de datos y el panel no esperan al mapa.
+- El SDK de Firebase va en un fragmento aparte (unos 53 kB comprimidos) que se descarga,
+  junto con la sesión, al abrir Recomendación o Favoritos.
 - El agrupado ocurre en el worker de MapLibre, fuera del hilo de la interfaz.
 - Filtrar solo reemplaza los datos de la fuente; el mapa no se vuelve a crear.
 - La densidad se calcula solo para los candidatos y descarta por recuadro antes de medir
@@ -302,6 +310,11 @@ Meta: WCAG 2.2 AA.
 - **Recomendación sin mapa:** la lista numerada permite elegir, comparar y paginar con
   teclado. Los cambios de resultados se anuncian y al cambiar de página el foco va al
   encabezado de la lista.
+- **Favoritos:** la estrella es un botón con `aria-pressed` cuyo nombre incluye el sitio
+  y su número; además del color, cambia de contorno a rellena. Cada cambio se anuncia.
+  Mientras no se puede usar sigue enfocable, con `aria-disabled` y el motivo.
+- **Foco en favoritos:** al quitar uno, pasa a la estrella que ocupa su lugar. El aviso
+  de error no se cierra solo ni tapa la estrella, y al cerrarlo el foco regresa a ella.
 - **Selección:** se indica con borde, número relleno y el texto «Seleccionado», no solo
   con color. Los marcadores del mapa son botones con nombre y área de 44 px.
 - **«Saltar al panel»** es el primer elemento enfocable y lleva el foco al panel

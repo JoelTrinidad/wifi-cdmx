@@ -247,7 +247,7 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar, alSelecc
         marcas.delete(id);
       }
 
-      for (const { id, numero, nombre, lat, lng } of marcadores) {
+      for (const { id, numero, nombre, lat, lng, prefijo = 'Resultado' } of marcadores) {
         let marca = marcas.get(id);
         if (!marca) {
           const boton = botonMarcador(documento, () => alSeleccionar(id));
@@ -257,7 +257,7 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar, alSelecc
         }
         // Se actualiza el mismo botón para no perder el foco al seleccionarlo.
         marca.boton.firstElementChild!.textContent = String(numero);
-        marca.boton.setAttribute('aria-label', `Resultado ${numero}: ${nombre}`);
+        marca.boton.setAttribute('aria-label', `${prefijo} ${numero}: ${nombre}`);
         marca.boton.setAttribute('aria-pressed', String(id === seleccion));
         // El elegido va encima; después, los primeros de la lista.
         marca.boton.style.zIndex = String(id === seleccion ? 200 : 100 - numero);

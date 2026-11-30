@@ -32,7 +32,42 @@
 }
 
 .contenido {
+  flex: 1;
   min-width: 0;
+}
+
+.estrella {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: flex-start;
+  width: var(--toque-min);
+  height: var(--toque-min);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--recomendado);
+
+    path {
+      fill: currentColor;
+    }
+  }
+
+  &[aria-disabled='true'] {
+    border: 1px dashed var(--texto-deshabilitado);
+    color: var(--texto-deshabilitado);
+    cursor: default;
+  }
 }
 
 h4,

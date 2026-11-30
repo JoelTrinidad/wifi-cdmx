@@ -90,6 +90,11 @@
   @media #{$movil} {
     flex: 0 1 auto;
   }
+
+  // Con un aviso pegado abajo, lo que se desplaza a la vista queda por encima de él.
+  &:has(app-estado-panel.aviso) {
+    scroll-padding-block-end: 12rem;
+  }
 }
 
 .shell__mapa {

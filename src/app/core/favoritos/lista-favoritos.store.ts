@@ -1,7 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { Service, signal } from '@angular/core';
-import type { Coordinates, WifiSite } from '../wifi/wifi.model';
+import { computed, inject, Service, signal } from '@angular/core';
+import { distanciaM, rumboDe, textoDistancia } from '../recomendacion/distancia';
+import { RecomendacionStore } from '../recomendacion/recomendacion.store';
+import type { WifiSite } from '../wifi/wifi.model';
+import { WifiStore } from '../wifi/wifi.store';
 import type { Favorito } from './favorito.model';
+import { FavoritosStore } from './favoritos.store';
 
 /** Un favorito cruzado con los datos del mapa. */
 export interface ElementoFavorito {
@@ -17,11 +20,42 @@ export interface ElementoFavorito {
 /** Favoritos listos para mostrar en la lista y en el mapa, con el sitio seleccionado. */
 @Service()
 export class ListaFavoritosStore {
-  readonly origen = signal<Coordinates | null>(null).asReadonly();
-  readonly elementos = signal<ElementoFavorito[]>([]).asReadonly();
-  readonly seleccion = signal<string | null>(null).asReadonly();
+  private readonly favoritos = inject(FavoritosStore);
+  private readonly datos = inject(WifiStore);
+
+  /** El mismo desde el que mide la recomendación. */
+  readonly origen = inject(RecomendacionStore).origen;
+
+  private readonly sitios = computed(
+    () => new Map(this.datos.sitios().map((sitio) => [sitio.id, sitio])),
+  );
+
+  readonly elementos = computed<ElementoFavorito[]>(() => {
+    const origen = this.origen();
+    let ultimo = 0;
+    return this.favoritos.lista().map((favorito) => {
+      const sitio = this.sitios().get(favorito.siteId) ?? null;
+      return {
+        favorito,
+        sitio,
+        numero: sitio ? ++ultimo : null,
+        distancia:
+          sitio && origen
+            ? textoDistancia(distanciaM(origen, sitio), rumboDe(origen, sitio))
+            : null,
+      };
+    });
+  });
+
+  private readonly elegido = signal<string | null>(null);
+
+  /** Id del sitio elegido, mientras siga en la lista. */
+  readonly seleccion = computed(() => {
+    const elegido = this.elegido();
+    return this.elementos().some(({ sitio }) => sitio?.id === elegido) ? elegido : null;
+  });
 
   seleccionar(siteId: string): void {
-    return;
+    this.elegido.set(siteId);
   }
 }

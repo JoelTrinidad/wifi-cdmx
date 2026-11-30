@@ -13,7 +13,7 @@ export interface Favorito extends Coordinates {
 /** Lo que se envía a guardar; la fecha la pone el servidor. */
 export type DatosFavorito = Omit<Favorito, 'createdAt'>;
 
-/** Orden de la lista de favoritos. */
+/** Orden de la lista. Con la misma fecha decide el id, para que no dependa de la carga. */
 export function masRecientePrimero(a: Favorito, b: Favorito): number {
-  return b.createdAt.getTime() - a.createdAt.getTime();
+  return b.createdAt.getTime() - a.createdAt.getTime() || a.siteId.localeCompare(b.siteId);
 }

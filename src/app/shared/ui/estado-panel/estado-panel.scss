@@ -23,3 +23,38 @@ svg {
   stroke-width: 2;
   stroke-linecap: round;
 }
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+// El aviso queda pegado al borde inferior de la lista mientras esta se desplaza.
+:host(.aviso) {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+
+  // Compacto y opaco: tapa parte de la lista.
+  .estado {
+    gap: var(--espacio-1);
+    padding: var(--espacio-3);
+    border: 2px solid var(--recomendado);
+    background: var(--boton-texto);
+  }
+
+  h3 {
+    font: var(--text-cuerpo);
+    font-weight: 700;
+  }
+
+  p {
+    font: var(--text-secundario);
+  }
+
+  svg {
+    display: none;
+  }
+}

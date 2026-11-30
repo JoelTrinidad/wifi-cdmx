@@ -41,20 +41,39 @@
           </p>
         </details>
 
+        @if (favoritos.estado() === 'error') {
+          <app-estado-panel tipo="error-favoritos" (accion)="favoritos.reintentarCarga()" />
+        }
+
         <h3 #encabezado class="lista-titulo" tabindex="-1">Sitios recomendados</h3>
         <ol class="resultados" role="list" [attr.start]="recomendacion.deLaPagina()[0]?.numero">
           @for (resultado of recomendacion.deLaPagina(); track resultado.sitio.id) {
-            <li [class.seleccionado]="resultado.sitio.id === recomendacion.seleccion()">
+            <li
+              [attr.data-sitio]="resultado.sitio.id"
+              [class.seleccionado]="resultado.sitio.id === recomendacion.seleccion()"
+            >
               <app-tarjeta-resultado
                 [resultado]="resultado"
                 [numero]="resultado.numero"
                 [recomendado]="resultado.numero === 1"
                 [seleccionado]="resultado.sitio.id === recomendacion.seleccion()"
+                [favorito]="favoritos.esFavorito(resultado.sitio.id)"
+                [favoritoListo]="favoritos.listos()"
+                [favoritosFallaron]="favoritos.estado() === 'error'"
                 (seleccionar)="recomendacion.seleccionar(resultado.sitio.id)"
+                (alternarFavorito)="favoritos.alternar(resultado.sitio)"
               />
             </li>
           }
         </ol>
+        @if (favoritos.fallo(); as fallo) {
+          <app-estado-panel
+            variante="aviso"
+            [tipo]="fallo.guardar ? 'error-guardar' : 'error-quitar'"
+            (accion)="reintentarFavorito(fallo)"
+            (cerrar)="cerrarAviso(fallo)"
+          />
+        }
         <app-paginador
           [pagina]="recomendacion.pagina()"
           [total]="recomendacion.paginas()"
@@ -66,3 +85,8 @@
 }
 
 <p class="sr-only" aria-live="polite">{{ anuncio() }}</p>
+<p class="sr-only" aria-live="polite">
+  @for (aviso of [favoritos.anuncio()]; track aviso.vez) {
+    <span>{{ aviso.texto }}</span>
+  }
+</p>

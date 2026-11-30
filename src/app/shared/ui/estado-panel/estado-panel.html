@@ -6,8 +6,13 @@
   <h3 class="titulo">{{ estado().titulo }}</h3>
   <p class="secundario">{{ estado().texto }}</p>
   @if (conAccion()) {
-    <button type="button" class="boton boton--principal" (click)="accion.emit()">
-      {{ estado().accion }}
-    </button>
+    <div class="acciones">
+      <button type="button" class="boton boton--principal" (click)="accion.emit()">
+        {{ estado().accion }}
+      </button>
+      @if (variante() === 'aviso' && estado().cerrable) {
+        <button type="button" class="boton" (click)="cerrar.emit()">Cerrar</button>
+      }
+    </div>
   }
 </div>

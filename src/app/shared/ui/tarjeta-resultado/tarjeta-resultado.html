@@ -1,17 +1,23 @@
 <article class="tarjeta" [class.tarjeta--seleccionada]="seleccionado()">
-  <span class="numero" aria-hidden="true">{{ numero() }}</span>
+  @if (numero() !== null) {
+    <span class="numero" aria-hidden="true">{{ numero() }}</span>
+  }
 
   <div class="contenido">
     <h4>
-      <button
-        type="button"
-        class="nombre"
-        [attr.aria-pressed]="seleccionado()"
-        (click)="seleccionar.emit()"
-      >
-        <span class="sr-only">Resultado {{ numero() }}:</span>
+      @if (elSitio()) {
+        <button
+          type="button"
+          class="nombre"
+          [attr.aria-pressed]="seleccionado()"
+          (click)="seleccionar.emit()"
+        >
+          <span class="sr-only">{{ prefijo() }} {{ numero() }}:</span>
+          {{ nombre() }}
+        </button>
+      } @else {
         {{ nombre() }}
-      </button>
+      }
     </h4>
 
     @if (recomendado() || seleccionado()) {
@@ -25,8 +31,31 @@
       </p>
     }
 
-    <p>{{ lejania() }} · Puntuación {{ resultado()?.puntuacion }}/100</p>
-    <p class="secundario">{{ enElSitio() }} · {{ alrededor() }}</p>
-    <p class="razon">{{ resultado()?.razon }}</p>
+    @if (resultado(); as resultado) {
+      <p>{{ lejania() }} · Puntuación {{ resultado.puntuacion }}/100</p>
+      <p class="secundario">{{ enElSitio() }} · {{ alrededor() }}</p>
+      <p class="razon">{{ resultado.razon }}</p>
+    } @else if (elSitio()) {
+      @if (lejania()) {
+        <p>{{ lejania() }}</p>
+      }
+      <p class="secundario">{{ enElSitio() }}</p>
+    } @else {
+      <p class="secundario">Este sitio ya no aparece en los datos</p>
+    }
   </div>
+
+  <button
+    type="button"
+    class="estrella"
+    [attr.aria-label]="nombreEstrella()"
+    [attr.aria-pressed]="favorito()"
+    [attr.aria-disabled]="favoritoListo() ? null : true"
+    [attr.title]="sinFavoritos()"
+    (click)="pulsarEstrella()"
+  >
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+    </svg>
+  </button>
 </article>

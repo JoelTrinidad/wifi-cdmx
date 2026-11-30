@@ -9,6 +9,7 @@ import {
   Injector,
   viewChild,
 } from '@angular/core';
+import { FavoritosStore, type CambioFallido } from '../../core/favoritos/favoritos.store';
 import { alLlegarDesdeLaBusqueda } from '../../core/filtro/enfocar-busqueda';
 import { FiltroStore } from '../../core/filtro/filtro.store';
 import { RecomendacionStore } from '../../core/recomendacion/recomendacion.store';
@@ -20,6 +21,7 @@ import { EsqueletoLista } from '../../shared/ui/esqueleto-lista/esqueleto-lista'
 import { EstadoPanel } from '../../shared/ui/estado-panel/estado-panel';
 import { Paginador } from '../../shared/ui/paginador/paginador';
 import { SelectorAlcaldia } from '../../shared/ui/selector-alcaldia/selector-alcaldia';
+import { enfocarEstrella } from '../../shared/ui/tarjeta-resultado/enfocar-estrella';
 import { TarjetaResultado } from '../../shared/ui/tarjeta-resultado/tarjeta-resultado';
 
 /** Sitios ordenados por puntuación desde el centro de la alcaldía elegida. */
@@ -40,6 +42,7 @@ import { TarjetaResultado } from '../../shared/ui/tarjeta-resultado/tarjeta-resu
 })
 export class VistaRecomendacion {
   protected readonly datos = inject(WifiStore);
+  protected readonly favoritos = inject(FavoritosStore);
   protected readonly filtro = inject(FiltroStore);
   protected readonly recomendacion = inject(RecomendacionStore);
   protected readonly vista = inject(VistaStore);
@@ -69,6 +72,7 @@ export class VistaRecomendacion {
   });
 
   constructor() {
+    this.favoritos.cargar();
     alLlegarDesdeLaBusqueda(() => this.selector()?.enfocar());
 
     // Un sitio elegido en el mapa puede estar fuera de la parte visible de la lista. En
@@ -80,12 +84,36 @@ export class VistaRecomendacion {
       const destino = enMapa ? 'app-conmutador-vista' : 'li.seleccionado';
       this.host.nativeElement.querySelector(destino)?.scrollIntoView?.({ block: 'nearest' });
     });
+
+    // El aviso se pega abajo de la lista y podría tapar la estrella enfocada.
+    afterRenderEffect(() => {
+      if (!this.favoritos.fallo()) return;
+      const enfocado = this.host.nativeElement.querySelector('.estrella:focus');
+      enfocado?.scrollIntoView?.({ block: 'nearest' });
+    });
   }
 
   protected cambiarPagina(pagina: number): void {
     this.recomendacion.irA(pagina);
     // La lista nueva empieza arriba: el foco va a su encabezado.
     afterNextRender(() => this.encabezado()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected reintentarFavorito(fallo: CambioFallido): void {
+    void this.favoritos.reintentarCambio();
+    this.volverALaEstrella(fallo);
+  }
+
+  protected cerrarAviso(fallo: CambioFallido): void {
+    this.favoritos.cerrarFallo();
+    this.volverALaEstrella(fallo);
+  }
+
+  /** El aviso desaparece con su botón enfocado: el foco vuelve a la estrella. */
+  private volverALaEstrella({ favorito }: CambioFallido): void {
+    afterNextRender(() => enfocarEstrella(this.host.nativeElement, favorito.siteId), {
+      injector: this.injector,
+    });
   }
 
   protected verTodaLaCiudad(): void {

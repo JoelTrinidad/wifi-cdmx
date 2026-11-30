@@ -16,15 +16,39 @@ interface Estado {
   titulo: string;
   texto: string;
   accion: string;
+  /** Como aviso, ofrece además «Cerrar». */
+  cerrable?: boolean;
 }
 
-const SIN_TEXTOS: Estado = { rol: 'status', titulo: '', texto: '', accion: '' };
+const SIN_CONEXION = 'Revisa tu conexión y vuelve a intentarlo.';
 
 const ESTADOS: Record<TipoEstado, Estado> = {
-  'sin-favoritos': SIN_TEXTOS,
-  'error-favoritos': SIN_TEXTOS,
-  'error-guardar': SIN_TEXTOS,
-  'error-quitar': SIN_TEXTOS,
+  'sin-favoritos': {
+    rol: 'status',
+    titulo: 'Aún no tienes favoritos',
+    texto: 'Toca la estrella de un sitio en Recomendación para guardarlo aquí.',
+    accion: 'Ir a recomendación',
+  },
+  'error-favoritos': {
+    rol: 'alert',
+    titulo: 'No pudimos cargar tus favoritos',
+    texto: SIN_CONEXION,
+    accion: 'Reintentar',
+  },
+  'error-guardar': {
+    rol: 'alert',
+    titulo: 'No pudimos guardar el favorito',
+    texto: SIN_CONEXION,
+    accion: 'Reintentar',
+    cerrable: true,
+  },
+  'error-quitar': {
+    rol: 'alert',
+    titulo: 'No pudimos quitar el favorito',
+    texto: SIN_CONEXION,
+    accion: 'Reintentar',
+    cerrable: true,
+  },
   'sin-eleccion': {
     rol: 'status',
     titulo: 'Elige desde dónde buscar',
@@ -40,7 +64,7 @@ const ESTADOS: Record<TipoEstado, Estado> = {
   'error-datos': {
     rol: 'alert',
     titulo: 'No pudimos cargar los datos',
-    texto: 'Revisa tu conexión y vuelve a intentarlo.',
+    texto: SIN_CONEXION,
     accion: 'Reintentar',
   },
   'error-mapa': {
@@ -57,6 +81,7 @@ const ESTADOS: Record<TipoEstado, Estado> = {
   templateUrl: './estado-panel.html',
   styleUrl: './estado-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.aviso]': "variante() === 'aviso'" },
 })
 export class EstadoPanel {
   readonly tipo = input.required<TipoEstado>();
