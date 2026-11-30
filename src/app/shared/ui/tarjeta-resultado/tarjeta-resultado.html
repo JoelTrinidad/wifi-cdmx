@@ -1,0 +1,32 @@
+<article class="tarjeta" [class.tarjeta--seleccionada]="seleccionado()">
+  <span class="numero" aria-hidden="true">{{ numero() }}</span>
+
+  <div class="contenido">
+    <h4>
+      <button
+        type="button"
+        class="nombre"
+        [attr.aria-pressed]="seleccionado()"
+        (click)="seleccionar.emit()"
+      >
+        <span class="sr-only">Resultado {{ numero() }}:</span>
+        {{ nombre() }}
+      </button>
+    </h4>
+
+    @if (recomendado() || seleccionado()) {
+      <p class="marcas">
+        @if (recomendado()) {
+          <span class="marca marca--recomendado">Recomendado</span>
+        }
+        @if (seleccionado()) {
+          <span class="marca">Seleccionado</span>
+        }
+      </p>
+    }
+
+    <p>{{ distancia() }} · Puntuación {{ resultado().puntuacion }}/100</p>
+    <p class="secundario">{{ enElSitio() }} · {{ alrededor() }}</p>
+    <p class="razon">{{ resultado().razon }}</p>
+  </div>
+</article>

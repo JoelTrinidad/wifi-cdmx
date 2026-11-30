@@ -1,5 +1,10 @@
 <label class="secundario" [for]="id">Alcaldía</label>
-<select #control [id]="id" (change)="elegir(control.value)">
+<select
+  #control
+  [id]="id"
+  [attr.aria-describedby]="pista() ? id + '-pista' : null"
+  (change)="elegir(control.value)"
+>
   <option value="" [selected]="valor() === null">Todas las alcaldías</option>
   @for (opcion of alcaldias(); track opcion.alcaldia) {
     <option [value]="opcion.alcaldia" [selected]="opcion.alcaldia === valor()">
@@ -7,3 +12,6 @@
     </option>
   }
 </select>
+@if (pista()) {
+  <p class="pista secundario" [id]="id + '-pista'">{{ pista() }}</p>
+}

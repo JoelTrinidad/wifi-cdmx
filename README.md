@@ -194,7 +194,11 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
   reintentar si la carga falla.
 - **`FiltroStore`:** la alcaldía elegida vive en la URL (`?alcaldia=iztapalapa`), así que
   atrás, recargar y compartir el enlace la conservan, y se mantiene al cambiar de sección.
-  El mapa recibe solo los sitios filtrados y se encuadra en ellos.
+  El mapa recibe solo los sitios filtrados y se encuadra en ellos. Elegir una alcaldía
+  lleva a Recomendación; quitarla, a Mapa.
+- **`RecomendacionStore`:** calcula la lista con funciones puras
+  ([`score.ts`](src/app/core/recomendacion/score.ts)) y guarda la página y el sitio
+  seleccionado, que se reinician al cambiar de alcaldía.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
   (`role="alert"`) y mensaje de lista vacía (`role="status"`).
 
@@ -225,10 +229,16 @@ recibe los puntos y el encuadre por inputs.
 - La lista de datos y el panel no esperan al mapa.
 - El agrupado ocurre en el worker de MapLibre, fuera del hilo de la interfaz.
 - Filtrar solo reemplaza los datos de la fuente; el mapa no se vuelve a crear.
+- La densidad se calcula solo para los candidatos y descarta por recuadro antes de medir
+  distancias. La lista se pagina de 10 en 10.
 
 ## Accesibilidad
 
 Meta: WCAG 2.2 AA.
+
+- **Recomendación sin mapa:** la lista numerada permite elegir, comparar y paginar con
+  teclado. Los cambios de resultados se anuncian y al cambiar de página el foco va al
+  encabezado de la lista.
 
 - **«Saltar al panel»** es el primer elemento enfocable y lleva el foco al panel
   principal.

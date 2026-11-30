@@ -11,7 +11,12 @@ interface Estado {
 }
 
 const ESTADOS: Record<TipoEstado, Estado> = {
-  'sin-eleccion': { rol: 'status', titulo: '', texto: '', accion: '' },
+  'sin-eleccion': {
+    rol: 'status',
+    titulo: 'Elige desde dónde buscar',
+    texto: 'Elige una alcaldía para ver los sitios más cercanos a su centro.',
+    accion: 'Ver toda la ciudad',
+  },
   vacio: {
     rol: 'status',
     titulo: 'No hay sitios para mostrar',

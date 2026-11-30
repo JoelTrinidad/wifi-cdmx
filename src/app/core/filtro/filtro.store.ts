@@ -34,8 +34,16 @@ export class FiltroStore {
     return alcaldia ? sitios.filter((sitio) => sitio.alcaldia === alcaldia) : sitios;
   });
 
+  /**
+   * Elegir una alcaldía lleva a Recomendación; quitarla, a Mapa. La marca
+   * `enfocarBusqueda` pide a la vista nueva dejar el foco en el selector.
+   */
   elegir(alcaldia: AlcaldiaId | null): Promise<boolean> {
-    // Sin comandos, el router conserva la sección actual; `null` borra el parámetro.
-    return this.router.navigate([], { queryParams: { alcaldia }, queryParamsHandling: 'merge' });
+    // `null` borra el parámetro.
+    return this.router.navigate([alcaldia ? '/recomendacion' : '/mapa'], {
+      queryParams: { alcaldia },
+      queryParamsHandling: 'merge',
+      state: { enfocarBusqueda: true },
+    });
   }
 }

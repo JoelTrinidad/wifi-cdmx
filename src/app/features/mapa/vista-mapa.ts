@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { alLlegarDesdeLaBusqueda } from '../../core/filtro/enfocar-busqueda';
 import { FiltroStore } from '../../core/filtro/filtro.store';
 import { ALCALDIA_NAMES } from '../../core/wifi/wifi.model';
 import { WifiStore } from '../../core/wifi/wifi.store';
@@ -29,6 +30,10 @@ export class VistaMapa {
     const lugar = alcaldia ? ALCALDIA_NAMES[alcaldia] : 'toda la ciudad';
     return `${total.toLocaleString('es-MX')} ${total === 1 ? 'sitio' : 'sitios'} en ${lugar}`;
   });
+
+  constructor() {
+    alLlegarDesdeLaBusqueda(() => this.selector()?.enfocar());
+  }
 
   protected verTodaLaCiudad(): void {
     void this.filtro.elegir(null);

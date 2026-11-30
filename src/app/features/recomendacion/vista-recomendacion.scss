@@ -1,3 +1,47 @@
-h2 {
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+h2,
+h3,
+p {
   margin: 0;
+}
+
+.filtro-quitar {
+  align-self: flex-start;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque-min);
+  cursor: pointer;
+
+  &::before {
+    content: '▸';
+    margin-inline-end: var(--espacio-2);
+  }
+}
+
+details[open] summary::before {
+  content: '▾';
+}
+
+.lista-titulo {
+  font: var(--text-cuerpo);
+  font-weight: 700;
+}
+
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  // El número ya aparece en cada tarjeta, junto a su marcador del mapa. Sin viñetas,
+  // Safari deja de anunciarla como lista; por eso el `<ol>` lleva role="list".
+  list-style: none;
 }

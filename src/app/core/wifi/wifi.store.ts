@@ -35,6 +35,8 @@ export class WifiStore {
 
   readonly fecha = computed(() => this.cargados()?.datasetDate ?? null);
 
+  readonly centros = computed(() => this.cargados()?.centers ?? null);
+
   readonly conteos = computed<ConteoAlcaldia[]>(() => {
     const conteos = new Map<AlcaldiaId, ConteoAlcaldia>();
     for (const { alcaldia, accessPoints } of this.sitios()) {
