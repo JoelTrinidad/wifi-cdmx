@@ -1,6 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-export type TipoEstado = 'vacio' | 'error-datos' | 'error-mapa' | 'sin-eleccion';
+export type TipoEstado =
+  | 'vacio'
+  | 'error-datos'
+  | 'error-mapa'
+  | 'sin-eleccion'
+  | 'sin-favoritos'
+  | 'error-favoritos'
+  | 'error-guardar'
+  | 'error-quitar';
 
 interface Estado {
   /** `alert` interrumpe al lector de pantalla; solo lo usan los errores. */
@@ -10,7 +18,13 @@ interface Estado {
   accion: string;
 }
 
+const SIN_TEXTOS: Estado = { rol: 'status', titulo: '', texto: '', accion: '' };
+
 const ESTADOS: Record<TipoEstado, Estado> = {
+  'sin-favoritos': SIN_TEXTOS,
+  'error-favoritos': SIN_TEXTOS,
+  'error-guardar': SIN_TEXTOS,
+  'error-quitar': SIN_TEXTOS,
   'sin-eleccion': {
     rol: 'status',
     titulo: 'Elige desde dónde buscar',
@@ -47,7 +61,10 @@ const ESTADOS: Record<TipoEstado, Estado> = {
 export class EstadoPanel {
   readonly tipo = input.required<TipoEstado>();
   readonly conAccion = input(true);
+  /** El aviso acompaña al contenido en lugar de sustituirlo. */
+  readonly variante = input<'bloque' | 'aviso'>('bloque');
   readonly accion = output<void>();
+  readonly cerrar = output<void>();
 
   protected readonly estado = computed(() => ESTADOS[this.tipo()]);
 }

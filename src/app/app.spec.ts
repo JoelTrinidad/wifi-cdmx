@@ -6,6 +6,10 @@ import {
 } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { crearRepositorioFalso, favoritoDe } from './core/favoritos/favoritos.fixtures';
+import { FavoritosRepository } from './core/favoritos/favoritos.repository';
+import { FavoritosStore } from './core/favoritos/favoritos.store';
+import { ListaFavoritosStore } from './core/favoritos/lista-favoritos.store';
 import { DATASET_PARA_RECOMENDAR } from './core/recomendacion/recomendacion.fixtures';
 import { RecomendacionStore } from './core/recomendacion/recomendacion.store';
 import { VistaStore } from './core/vista/vista.store';
@@ -20,7 +24,10 @@ const ENFOCABLES = 'a[href], button, select, input, textarea, [tabindex]:not([ta
 let fixture: ComponentFixture<App>;
 let motor: MotorFalso;
 
-async function crearApp(dataset: WifiDataset = DATASET_DE_PRUEBA): Promise<HTMLElement> {
+async function crearApp(
+  dataset: WifiDataset = DATASET_DE_PRUEBA,
+  favoritos = crearRepositorioFalso(),
+): Promise<HTMLElement> {
   motor = crearMotorFalso();
   TestBed.configureTestingModule({
     imports: [App],
@@ -28,6 +35,7 @@ async function crearApp(dataset: WifiDataset = DATASET_DE_PRUEBA): Promise<HTMLE
       provideRouter([{ path: '**', children: [] }]),
       { provide: WifiRepository, useValue: { cargar: async () => dataset } },
       { provide: CREAR_MAPA, useValue: motor.crear },
+      { provide: FavoritosRepository, useValue: favoritos },
     ],
     deferBlockBehavior: DeferBlockBehavior.Manual,
   });
@@ -37,8 +45,8 @@ async function crearApp(dataset: WifiDataset = DATASET_DE_PRUEBA): Promise<HTMLE
 }
 
 /** Abre la app en una URL, con el mapa ya cargado. */
-async function crearAppEn(url: string) {
-  const raiz = await crearApp(DATASET_PARA_RECOMENDAR);
+async function crearAppEn(url: string, guardados = [] as ReturnType<typeof favoritoDe>[]) {
+  const raiz = await crearApp(DATASET_PARA_RECOMENDAR, crearRepositorioFalso(guardados));
   await TestBed.inject(Router).navigateByUrl(url);
   const [bloque] = await fixture.getDeferBlocks();
   await bloque?.render(DeferBlockState.Complete);
@@ -201,5 +209,58 @@ describe('App (shell)', () => {
     const { shell } = await crearAppEn('/mapa');
 
     expect(shell?.classList).not.toContain('shell--solo-lista');
+  });
+
+  describe('en Favoritos', () => {
+    const GUARDADOS = DATASET_PARA_RECOMENDAR.sites.slice(0, 2).map((s) => favoritoDe(s));
+
+    async function crearConFavoritos(guardados = GUARDADOS) {
+      const contexto = await crearAppEn('/favoritos?alcaldia=iztapalapa', guardados);
+      // La vista pide los favoritos; aquí las rutas no montan vistas.
+      TestBed.inject(FavoritosStore).cargar();
+      await fixture.whenStable();
+      return contexto;
+    }
+
+    it('el mapa muestra los favoritos numerados y su origen', async () => {
+      const { puntos, senales } = await crearConFavoritos();
+
+      const [marcadores, origen] = senales() ?? [];
+      expect(puntos()).toEqual([]);
+      expect(marcadores?.map((m) => [m.prefijo, m.numero])).toEqual([
+        ['Favorito', 1],
+        ['Favorito', 2],
+      ]);
+      expect(origen).toEqual(DATASET_PARA_RECOMENDAR.centers.iztapalapa);
+    });
+
+    it('pulsar un marcador selecciona el favorito y no un resultado', async () => {
+      const { recomendacion, senales } = await crearConFavoritos();
+      const id = GUARDADOS[1]?.siteId ?? '';
+
+      motor.crear.mock.calls[0]?.[0].alSeleccionar(id);
+      await fixture.whenStable();
+
+      expect(TestBed.inject(ListaFavoritosStore).seleccion()).toBe(id);
+      expect(recomendacion.seleccion()).toBeNull();
+      expect(senales()?.[2]).toBe(id);
+    });
+
+    it('sin favoritos el mapa conserva los puntos', async () => {
+      const { puntos, senales } = await crearConFavoritos([]);
+
+      expect(senales()).toEqual([[], null, null]);
+      expect(puntos().length).toBe(12);
+    });
+
+    it('en móvil deja ver solo la lista hasta pedir el mapa', async () => {
+      const { shell } = await crearConFavoritos();
+      expect(shell?.classList).toContain('shell--solo-lista');
+
+      TestBed.inject(VistaStore).mostrar('mapa');
+      await fixture.whenStable();
+
+      expect(shell?.classList).not.toContain('shell--solo-lista');
+    });
   });
 });

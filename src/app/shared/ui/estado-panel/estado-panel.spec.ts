@@ -39,6 +39,34 @@ describe('EstadoPanel', () => {
       'Elige una alcaldía para ver los sitios más cercanos a su centro.',
       'Ver toda la ciudad',
     ],
+    [
+      'sin-favoritos',
+      'status',
+      'Aún no tienes favoritos',
+      'Toca la estrella de un sitio en Recomendación para guardarlo aquí.',
+      'Ir a recomendación',
+    ],
+    [
+      'error-favoritos',
+      'alert',
+      'No pudimos cargar tus favoritos',
+      'Revisa tu conexión y vuelve a intentarlo.',
+      'Reintentar',
+    ],
+    [
+      'error-guardar',
+      'alert',
+      'No pudimos guardar el favorito',
+      'Revisa tu conexión y vuelve a intentarlo.',
+      'Reintentar',
+    ],
+    [
+      'error-quitar',
+      'alert',
+      'No pudimos quitar el favorito',
+      'Revisa tu conexión y vuelve a intentarlo.',
+      'Reintentar',
+    ],
   ] as const)('muestra el estado %s con su rol y sus textos', async (tipo, rol, ...textos) => {
     const { raiz } = await crear(tipo);
     const [titulo, texto, accion] = textos;
@@ -64,5 +92,26 @@ describe('EstadoPanel', () => {
 
     expect(raiz.querySelector('h3')).not.toBeNull();
     expect(raiz.querySelector('button')).toBeNull();
+  });
+
+  it('un aviso de escritura se puede cerrar', async () => {
+    const { fixture, raiz } = await crear('error-guardar');
+    const cerrar = vi.fn();
+    fixture.componentInstance.cerrar.subscribe(cerrar);
+    fixture.componentRef.setInput('variante', 'aviso');
+    await fixture.whenStable();
+
+    const botones = [...raiz.querySelectorAll('button')];
+    expect(botones.map((b) => b.textContent?.trim())).toEqual(['Reintentar', 'Cerrar']);
+    botones[1]?.click();
+
+    expect(raiz.classList).toContain('aviso');
+    expect(cerrar).toHaveBeenCalledOnce();
+  });
+
+  it('los demás estados no se pueden cerrar', async () => {
+    const { raiz } = await crear('error-favoritos');
+
+    expect(raiz.querySelectorAll('button').length).toBe(1);
   });
 });

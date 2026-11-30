@@ -8,6 +8,8 @@ export interface Marcador extends Coordinates {
   id: string;
   numero: number;
   nombre: string;
+  /** Con qué empieza su nombre accesible; por defecto, «Resultado». */
+  prefijo?: string;
 }
 
 /** Lo que la app necesita de un mapa, sin depender de la librería que lo dibuja. */

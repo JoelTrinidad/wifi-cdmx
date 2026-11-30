@@ -63,4 +63,99 @@ describe('TarjetaResultado', () => {
     expect(raiz.textContent).toContain('Seleccionado');
     expect(raiz.querySelector('button')?.getAttribute('aria-pressed')).toBe('true');
   });
+
+  describe('estrella', () => {
+    const estrella = (raiz: HTMLElement) => raiz.querySelector<HTMLButtonElement>('.estrella');
+
+    it('nombra el favorito con el número del resultado y dice si está guardado', async () => {
+      const { fixture, raiz } = await crear({ favoritoListo: true });
+      expect(estrella(raiz)?.getAttribute('aria-label')).toBe(
+        'Favorito: Pilares y Poste C5 · Iztapalapa, resultado 2',
+      );
+      expect(estrella(raiz)?.getAttribute('aria-pressed')).toBe('false');
+
+      fixture.componentRef.setInput('favorito', true);
+      await fixture.whenStable();
+
+      expect(estrella(raiz)?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('pide alternar el favorito sin seleccionar el sitio', async () => {
+      const { fixture, raiz } = await crear({ favoritoListo: true });
+      const alternar = vi.fn();
+      const seleccionar = vi.fn();
+      fixture.componentInstance.alternarFavorito.subscribe(alternar);
+      fixture.componentInstance.seleccionar.subscribe(seleccionar);
+
+      estrella(raiz)?.click();
+
+      expect(alternar).toHaveBeenCalledOnce();
+      expect(seleccionar).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [false, 'Cargando favoritos…'],
+      [true, 'No pudimos cargar tus favoritos'],
+    ])('sin favoritos cargados no emite y explica por qué', async (favoritosFallaron, titulo) => {
+      const { fixture, raiz } = await crear({ favoritosFallaron });
+      const alternar = vi.fn();
+      fixture.componentInstance.alternarFavorito.subscribe(alternar);
+
+      estrella(raiz)?.click();
+
+      expect(estrella(raiz)?.getAttribute('aria-disabled')).toBe('true');
+      expect(estrella(raiz)?.getAttribute('title')).toBe(titulo);
+      expect(alternar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('modo favorito', () => {
+    const FAVORITO = {
+      modo: 'favorito',
+      resultado: null,
+      sitio: RESULTADO.sitio,
+      distancia: '180 m al noreste',
+      favorito: true,
+      favoritoListo: true,
+    };
+    const nombres = (raiz: HTMLElement) =>
+      [...raiz.querySelectorAll('button')].map(
+        (b) => b.getAttribute('aria-label') ?? b.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+
+    it('muestra número, sitio y distancia, sin puntuación', async () => {
+      const { raiz } = await crear(FAVORITO);
+      const texto = raiz.textContent?.replace(/\s+/g, ' ');
+
+      expect(texto).toContain('180 m al noreste');
+      expect(texto).toContain('3 puntos de acceso en el sitio');
+      expect(texto).not.toContain('Puntuación');
+      expect(nombres(raiz)).toEqual([
+        'Número 2: Pilares y Poste C5 · Iztapalapa',
+        'Favorito: Pilares y Poste C5 · Iztapalapa, número 2',
+      ]);
+    });
+
+    it('sin origen no muestra distancia', async () => {
+      const { raiz } = await crear({ ...FAVORITO, distancia: null });
+
+      expect(raiz.textContent).toContain('3 puntos de acceso en el sitio');
+      expect(raiz.textContent).not.toContain('al noreste');
+    });
+
+    it('un sitio que ya no está en los datos solo se puede quitar', async () => {
+      const { raiz } = await crear({
+        ...FAVORITO,
+        sitio: null,
+        alcaldia: 'iztapalapa',
+        numero: null,
+        distancia: null,
+      });
+
+      expect(raiz.querySelector('h4')?.textContent?.trim()).toBe('Iztapalapa');
+      expect(raiz.textContent).toContain('Este sitio ya no aparece en los datos');
+      expect(raiz.querySelector('.numero')).toBeNull();
+      expect(nombres(raiz)).toEqual(['Favorito: Iztapalapa']);
+    });
+  });
 });

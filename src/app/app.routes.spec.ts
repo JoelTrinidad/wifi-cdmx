@@ -4,6 +4,8 @@ import { Title } from '@angular/platform-browser';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { crearRepositorioFalso } from './core/favoritos/favoritos.fixtures';
+import { FavoritosRepository } from './core/favoritos/favoritos.repository';
 import { DATASET_DE_PRUEBA } from './core/wifi/wifi.fixtures';
 import { WifiRepository } from './core/wifi/wifi.repository';
 import { CREAR_MAPA } from './shared/ui/mapa/motor-mapa';
@@ -29,6 +31,7 @@ async function crearApp(rutas: Routes = routes): Promise<HTMLElement> {
       provideRouter(rutas),
       { provide: WifiRepository, useValue: { cargar: async () => DATASET_DE_PRUEBA } },
       { provide: CREAR_MAPA, useValue: crearMotorFalso().crear },
+      { provide: FavoritosRepository, useValue: crearRepositorioFalso() },
     ],
   });
   fixture = TestBed.createComponent(App);

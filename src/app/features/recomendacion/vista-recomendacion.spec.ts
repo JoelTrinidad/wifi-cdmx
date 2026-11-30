@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { crearRepositorioFalso } from '../../core/favoritos/favoritos.fixtures';
+import { FavoritosRepository } from '../../core/favoritos/favoritos.repository';
 import { DATASET_PARA_RECOMENDAR } from '../../core/recomendacion/recomendacion.fixtures';
 import { RecomendacionStore } from '../../core/recomendacion/recomendacion.store';
 import type { WifiDataset } from '../../core/wifi/wifi-dataset';
@@ -13,11 +15,13 @@ class Vacia {}
 async function crear(
   url = '/recomendacion?alcaldia=iztapalapa',
   cargar: () => Promise<WifiDataset> = async () => DATASET_PARA_RECOMENDAR,
+  favoritos = crearRepositorioFalso(),
 ) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: WifiRepository, useValue: { cargar } },
+      { provide: FavoritosRepository, useValue: favoritos },
     ],
   });
   const router = TestBed.inject(Router);
@@ -26,7 +30,7 @@ async function crear(
   const raiz = fixture.nativeElement as HTMLElement;
   document.body.append(raiz);
   await fixture.whenStable();
-  return { fixture, raiz, router };
+  return { fixture, raiz, router, favoritos };
 }
 
 const anuncio = (raiz: HTMLElement) =>
@@ -84,7 +88,7 @@ describe('VistaRecomendacion', () => {
   it('marca la tarjeta elegida', async () => {
     const { fixture, raiz } = await crear();
 
-    raiz.querySelectorAll<HTMLButtonElement>('ol button')[1]?.click();
+    raiz.querySelectorAll<HTMLButtonElement>('ol .nombre')[1]?.click();
     await fixture.whenStable();
 
     const filas = raiz.querySelectorAll('ol li');
@@ -164,5 +168,79 @@ describe('VistaRecomendacion', () => {
 
     expect(desplazados.at(-1)).toBe('app-conmutador-vista');
     delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
+  describe('favoritos', () => {
+    const estrella = (raiz: HTMLElement) => raiz.querySelector<HTMLButtonElement>('ol .estrella');
+    const aviso = (raiz: HTMLElement) => raiz.querySelector('app-estado-panel.aviso');
+    const pulsar = (raiz: HTMLElement, texto: string) =>
+      [...raiz.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto)?.click();
+
+    async function conFallo() {
+      const repositorio = crearRepositorioFalso();
+      repositorio.guardar.mockRejectedValueOnce(new Error('sin red'));
+      const contexto = await crear(undefined, undefined, repositorio);
+      estrella(contexto.raiz)?.focus();
+      estrella(contexto.raiz)?.click();
+      await contexto.fixture.whenStable();
+      return contexto;
+    }
+
+    it('guarda un sitio desde su estrella y lo anuncia', async () => {
+      const { fixture, raiz, favoritos } = await crear();
+
+      estrella(raiz)?.click();
+      await fixture.whenStable();
+
+      expect(favoritos.guardar).toHaveBeenCalledWith(
+        expect.objectContaining({ siteId: 'sitio-01' }),
+      );
+      expect(estrella(raiz)?.getAttribute('aria-pressed')).toBe('true');
+      expect(raiz.textContent).toContain('Guardado en favoritos');
+    });
+
+    it('si no se puede guardar revierte la estrella y avisa antes del paginador', async () => {
+      const { raiz } = await conFallo();
+
+      expect(estrella(raiz)?.getAttribute('aria-pressed')).toBe('false');
+      expect(aviso(raiz)?.textContent).toContain('No pudimos guardar el favorito');
+      expect(aviso(raiz)?.nextElementSibling?.localName).toBe('app-paginador');
+      expect(document.activeElement).toBe(estrella(raiz));
+    });
+
+    it('«Reintentar» guarda y deja el foco en la estrella', async () => {
+      const { fixture, raiz } = await conFallo();
+
+      pulsar(raiz, 'Reintentar');
+      await fixture.whenStable();
+
+      expect(aviso(raiz)).toBeNull();
+      expect(estrella(raiz)?.getAttribute('aria-pressed')).toBe('true');
+      expect(document.activeElement).toBe(estrella(raiz));
+    });
+
+    it('«Cerrar» quita el aviso y deja el foco en la estrella', async () => {
+      const { fixture, raiz } = await conFallo();
+
+      pulsar(raiz, 'Cerrar');
+      await fixture.whenStable();
+
+      expect(aviso(raiz)).toBeNull();
+      expect(document.activeElement).toBe(estrella(raiz));
+    });
+
+    it('si los favoritos no cargan lo dice sin bloquear la lista', async () => {
+      const repositorio = crearRepositorioFalso();
+      repositorio.listar.mockRejectedValueOnce(new Error('sin red'));
+      const { fixture, raiz } = await crear(undefined, undefined, repositorio);
+      expect(raiz.textContent).toContain('No pudimos cargar tus favoritos');
+      expect(raiz.querySelectorAll('ol li').length).toBe(10);
+      expect(estrella(raiz)?.getAttribute('aria-disabled')).toBe('true');
+
+      pulsar(raiz, 'Reintentar');
+      await fixture.whenStable();
+
+      expect(estrella(raiz)?.getAttribute('aria-disabled')).toBeNull();
+    });
   });
 });
