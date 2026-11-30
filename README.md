@@ -49,6 +49,10 @@ npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en 
 npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
+**Integración continua:** [GitHub Actions](.github/workflows/ci.yml) corre `npm ci`,
+lint, pruebas y build en cada pull request a `main` y en cada push a `main`, con la
+versión de Node de `.nvmrc`.
+
 ## Arquitectura y dependencias
 
 La base es Angular 22 con componentes standalone, sin zone.js y con signals, en
