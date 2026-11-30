@@ -97,7 +97,7 @@ src/
 │   ├── app.routes.ts        # Rutas con carga diferida
 │   ├── core/wifi/           # Contrato de datos, validación, repositorio y store
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
-│   └── shared/ui/           # Componentes de presentación: barra-superior, nav-inferior
+│   └── shared/ui/           # Componentes de presentación: barra, navegación, estados y resumen
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
 └── styles/_medios.scss      # Punto de corte compartido por todos los estilos
 tools/etl/                   # ETL en Node: del XLSX oficial al JSON estático
@@ -180,6 +180,8 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
 - **`WifiStore`** los carga una sola vez con la Resource API y expone con signals el
   estado (cargando, error, vacío o listo), los sitios y los conteos por alcaldía. Permite
   reintentar si la carga falla.
+- **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
+  (`role="alert"`) y mensaje de lista vacía (`role="status"`).
 
 ## Accesibilidad
 

@@ -1,5 +1,11 @@
 @use 'medios' as *;
 
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
 h2 {
   margin: 0;
 
@@ -13,5 +19,23 @@ h2 {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+
+h3 {
+  margin: 0 0 var(--espacio-2);
+}
+
+.conteos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-3);
+    padding-block: var(--espacio-2);
+    border-bottom: 1px solid var(--vidrio-borde);
   }
 }

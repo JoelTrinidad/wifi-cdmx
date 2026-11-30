@@ -1,15 +1,41 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 export type TipoEstado = 'vacio' | 'error-datos';
+
+interface Estado {
+  /** `alert` interrumpe al lector de pantalla; solo lo usan los errores. */
+  rol: 'status' | 'alert';
+  titulo: string;
+  texto: string;
+  accion: string;
+}
+
+const ESTADOS: Record<TipoEstado, Estado> = {
+  vacio: {
+    rol: 'status',
+    titulo: 'No hay sitios para mostrar',
+    texto: 'Prueba con otra alcaldía o consulta toda la ciudad.',
+    accion: 'Ver toda la ciudad',
+  },
+  'error-datos': {
+    rol: 'alert',
+    titulo: 'No pudimos cargar los datos',
+    texto: 'Revisa tu conexión y vuelve a intentarlo.',
+    accion: 'Reintentar',
+  },
+};
 
 /** Mensaje de un estado sin contenido, con una acción opcional. */
 @Component({
   selector: 'app-estado-panel',
-  template: '',
+  templateUrl: './estado-panel.html',
+  styleUrl: './estado-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstadoPanel {
   readonly tipo = input.required<TipoEstado>();
   readonly conAccion = input(true);
   readonly accion = output<void>();
+
+  protected readonly estado = computed(() => ESTADOS[this.tipo()]);
 }

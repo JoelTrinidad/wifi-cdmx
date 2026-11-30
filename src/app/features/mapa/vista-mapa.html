@@ -1,1 +1,31 @@
 <h2 class="titular" tabindex="-1">Wi-Fi gratuito, cerca de donde estés.</h2>
+
+@switch (datos.estado()) {
+  @case ('cargando') {
+    <app-esqueleto-lista texto="Cargando sitios…" [filas]="4" />
+  }
+  @case ('error') {
+    <app-estado-panel tipo="error-datos" (accion)="datos.reintentar()" />
+  }
+  @case ('vacio') {
+    <app-estado-panel tipo="vacio" [conAccion]="false" />
+  }
+  @case ('listo') {
+    <app-datos-resumen
+      [sitios]="datos.sitios().length"
+      [alcaldias]="datos.conteos().length"
+      [fecha]="datos.fecha() ?? ''"
+    />
+    <section aria-labelledby="titulo-conteos">
+      <h3 id="titulo-conteos" class="titulo">Sitios por alcaldía</h3>
+      <ul class="conteos secundario">
+        @for (conteo of datos.conteos(); track conteo.alcaldia) {
+          <li>
+            <span>{{ conteo.nombre }}</span>&ngsp;
+            <span>{{ conteo.sitios.toLocaleString('es-MX') }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

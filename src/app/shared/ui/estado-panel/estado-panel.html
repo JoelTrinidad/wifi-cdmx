@@ -1,0 +1,13 @@
+<div class="estado" [attr.role]="estado().rol">
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5M12 16.5v.01" />
+  </svg>
+  <h3 class="titulo">{{ estado().titulo }}</h3>
+  <p class="secundario">{{ estado().texto }}</p>
+  @if (conAccion()) {
+    <button type="button" class="boton boton--principal" (click)="accion.emit()">
+      {{ estado().accion }}
+    </button>
+  }
+</div>
