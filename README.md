@@ -199,11 +199,14 @@ una versión modificada del conjunto de la ADIP, bajo la misma licencia CC BY 4.
 - **`RecomendacionStore`:** calcula la lista con funciones puras
   ([`score.ts`](src/app/core/recomendacion/score.ts)) y guarda la página y el sitio
   seleccionado, que se reinician al cambiar de alcaldía.
+- **`VistaStore`:** la sección activa y, en móvil, si se ve el mapa o la lista. Ocultar el
+  mapa es solo CSS: no se destruye.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
   (`role="alert"`) y mensaje de lista vacía (`role="status"`).
 
-**Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell y
-recibe los puntos y el encuadre por inputs.
+**Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell,
+recibe por inputs los puntos, el encuadre, los marcadores, el origen y la selección, y
+avisa qué marcador se pulsó.
 
 - La librería queda detrás de la interfaz `MapaActivo`; las pruebas usan un motor falso y
   solo [el adaptador](src/app/shared/ui/mapa/maplibre.ts) conoce MapLibre.
@@ -211,6 +214,9 @@ recibe los puntos y el encuadre por inputs.
   el mapa; pulsar un punto muestra programa, alcaldía y puntos de acceso.
 - El mapa base es de [OpenFreeMap](https://openfreemap.org), con datos de OpenStreetMap.
   La atribución queda visible sobre el mapa.
+- En Recomendación, los puntos se cambian por marcadores numerados que corresponden a las
+  tarjetas de la página, con un rombo en el centro de la alcaldía. Elegir en la lista
+  centra el mapa; elegir en el mapa resalta la tarjeta.
 
 ## Decisiones técnicas
 
@@ -239,7 +245,8 @@ Meta: WCAG 2.2 AA.
 - **Recomendación sin mapa:** la lista numerada permite elegir, comparar y paginar con
   teclado. Los cambios de resultados se anuncian y al cambiar de página el foco va al
   encabezado de la lista.
-
+- **Selección:** se indica con borde, número relleno y el texto «Seleccionado», no solo
+  con color. Los marcadores del mapa son botones con nombre y área de 44 px.
 - **«Saltar al panel»** es el primer elemento enfocable y lleva el foco al panel
   principal.
 - **Estructura:** un `h1` con el nombre de la app, una navegación «Secciones» y un

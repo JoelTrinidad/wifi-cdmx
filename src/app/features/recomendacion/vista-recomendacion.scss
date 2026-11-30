@@ -1,3 +1,5 @@
+@use 'medios' as *;
+
 :host {
   display: flex;
   flex-direction: column;
@@ -44,4 +46,29 @@ details[open] summary::before {
   // El número ya aparece en cada tarjeta, junto a su marcador del mapa. Sin viñetas,
   // Safari deja de anunciarla como lista; por eso el `<ol>` lleva role="list".
   list-style: none;
+}
+
+// En móvil, «Ver mapa» deja solo el conmutador y la tarjeta elegida sobre el mapa. El
+// encabezado sigue disponible para lectores de pantalla.
+:host(.ver-mapa) {
+  @media #{$movil} {
+    h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    app-selector-alcaldia,
+    .filtro-quitar,
+    .origen,
+    details,
+    .lista-titulo,
+    li:not(.seleccionado),
+    app-paginador {
+      display: none;
+    }
+  }
 }

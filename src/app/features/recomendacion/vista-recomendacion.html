@@ -30,6 +30,8 @@
       @if (recomendacion.resultados().length === 0) {
         <app-estado-panel tipo="vacio" (accion)="verTodaLaCiudad()" />
       } @else {
+        <app-conmutador-vista [vista]="vista.vistaMovil()" (cambio)="vista.mostrar($event)" />
+
         <details>
           <summary>¿Cómo se ordena?</summary>
           <p>

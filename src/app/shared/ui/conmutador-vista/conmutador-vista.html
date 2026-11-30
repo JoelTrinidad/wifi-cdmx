@@ -1,0 +1,18 @@
+<div class="conmutador" role="group" aria-label="Vista">
+  <button
+    type="button"
+    class="boton"
+    [attr.aria-pressed]="vista() === 'mapa'"
+    (click)="cambio.emit('mapa')"
+  >
+    Ver mapa
+  </button>
+  <button
+    type="button"
+    class="boton"
+    [attr.aria-pressed]="vista() === 'lista'"
+    (click)="cambio.emit('lista')"
+  >
+    Ver lista
+  </button>
+</div>

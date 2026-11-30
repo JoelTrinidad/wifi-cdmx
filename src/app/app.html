@@ -1,6 +1,6 @@
 <a class="saltar" href="#panel" (click)="saltarAlPanel($event)">Saltar al panel</a>
 
-<div class="recuadro shell">
+<div class="recuadro shell" [class.shell--solo-lista]="soloLista()">
   <app-barra-superior class="shell__barra" />
 
   <main id="panel" #panel class="shell__panel" tabindex="-1">
@@ -10,7 +10,14 @@
   <div class="shell__mapa area-mapa">
     <!-- MapLibre es pesado: se descarga cuando el navegador queda libre. -->
     @defer (on idle) {
-      <app-mapa [puntos]="puntos()" [limites]="limites()" />
+      <app-mapa
+        [puntos]="puntos()"
+        [limites]="limites()"
+        [marcadores]="marcadores()"
+        [origen]="origen()"
+        [seleccion]="seleccion()"
+        (seleccionar)="recomendacion.seleccionar($event)"
+      />
     } @placeholder {
       <p class="area-mapa__espera" role="status">Cargando mapa…</p>
     } @loading {

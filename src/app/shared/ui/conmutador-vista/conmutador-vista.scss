@@ -1,0 +1,21 @@
+@use 'medios' as *;
+
+:host {
+  display: none;
+
+  @media #{$movil} {
+    display: block;
+  }
+}
+
+.conmutador {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-2);
+}
+
+.boton[aria-pressed='true'] {
+  border-color: var(--boton-fondo);
+  background: var(--boton-fondo);
+  color: var(--boton-texto);
+}

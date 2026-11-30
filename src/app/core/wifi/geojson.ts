@@ -1,5 +1,5 @@
 import { nombreSitio } from './nombres';
-import type { WifiSite } from './wifi.model';
+import type { Coordinates, WifiSite } from './wifi.model';
 
 /** Subconjunto de GeoJSON que dibuja el mapa. */
 export interface PuntosGeoJson {
@@ -11,7 +11,7 @@ export interface PuntosGeoJson {
   }[];
 }
 
-/** Rectángulo que contiene unos sitios, en el orden que usa el mapa. */
+/** Rectángulo que contiene unas coordenadas, en el orden que usa el mapa. */
 export type Limites = [oeste: number, sur: number, este: number, norte: number];
 
 /** Un punto por sitio, para que el mapa los agrupe sin crear un elemento por cada uno. */
@@ -26,8 +26,8 @@ export function aGeoJson(sitios: WifiSite[]): PuntosGeoJson {
   };
 }
 
-export function limitesDe(sitios: WifiSite[]): Limites | null {
-  const [primero, ...resto] = sitios;
+export function limitesDe(lugares: Coordinates[]): Limites | null {
+  const [primero, ...resto] = lugares;
   if (!primero) return null;
 
   // Con miles de sitios, `Math.min(...valores)` desbordaría la pila de argumentos.

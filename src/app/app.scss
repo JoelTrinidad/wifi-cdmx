@@ -118,6 +118,19 @@
   background: var(--vidrio-solido);
 }
 
+// En móvil, la lista de resultados ocupa todo el alto; el mapa se oculta sin destruirse.
+.shell--solo-lista {
+  @media #{$movil} {
+    .shell__panel {
+      flex: 1 1 auto;
+    }
+
+    .shell__mapa {
+      display: none;
+    }
+  }
+}
+
 .shell__nav {
   display: none;
 

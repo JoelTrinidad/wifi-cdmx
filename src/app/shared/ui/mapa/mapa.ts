@@ -17,8 +17,8 @@ import { EstadoPanel } from '../estado-panel/estado-panel';
 import { CREAR_MAPA, type MapaActivo, type Marcador } from './motor-mapa';
 
 /**
- * Mapa con los puntos agrupados. Se crea una sola vez y después solo cambian sus datos y
- * su encuadre.
+ * Mapa con los puntos agrupados o con los resultados numerados. Se crea una sola vez y
+ * después solo cambian sus datos y su encuadre.
  */
 @Component({
   selector: 'app-mapa',
@@ -49,6 +49,7 @@ export class Mapa {
       const limites = this.limites();
       if (limites) this.activo()?.encuadrar(limites);
     });
+    effect(() => this.activo()?.senalar(this.marcadores(), this.origen(), this.seleccion()));
     inject(DestroyRef).onDestroy(() => this.cerrar());
   }
 
@@ -64,7 +65,7 @@ export class Mapa {
       const mapa = await this.crearMapa({
         contenedor: this.lienzo().nativeElement,
         alFallar: () => this.fallo.set(true),
-        alSeleccionar: () => undefined,
+        alSeleccionar: (id) => this.seleccionar.emit(id),
       });
       if (intento === this.intento) this.activo.set(mapa);
       else mapa.destruir();
