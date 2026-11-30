@@ -43,3 +43,49 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
   - En móvil el recuadro quedaba angosto porque el host conservaba
     `place-items: center`.
   - La regla de caché no cubría los hashes con minúsculas de los fragmentos diferidos.
+
+## Limpieza de datos
+
+- **En qué apoyó la IA:** Claude escribió el script de limpieza en el chat y se agregó
+  en seis commits: perfilado, modelos, y validación y agrupación, cada una primero en
+  rojo y luego en verde. Claude Code revisó cada paso, corrió las comprobaciones y propuso los
+  mensajes.
+- **Cómo se verificó:**
+  - TDD, con el rojo confirmado antes de cada implementación.
+  - Cada caso de prueba se contrastó con el XLSX real: coordenadas como texto, longitud
+    sin decimales y la coordenada que comparten 365 registros de transporte.
+  - Dos corridas del ETL dan archivos idénticos.
+- **Qué se aceptó:** las reglas de limpieza sin cambios. Los 4 descartes se revisaron
+  fila por fila y ninguno pedía cambiar una regla.
+- **Qué se agregó tras revisarlo:**
+  - `*-firebase-adminsdk-*.json` en el `.gitignore`.
+  - JSDoc en los exports que no lo tenían.
+  - Los comandos del ETL y la sección «Modelo de datos» en el README.
+- **Qué se corrigió:**
+  - El mensaje del paso 4: «Lee el XLSX» no describía el diff.
+  - La IA no actualizó el README en los pasos 1 a 4; se completó en el último commit.
+
+## Datos en la app y mapa
+
+- **En qué apoyó la IA:** Claude generó en el chat las pruebas, el código y los cambios
+  del README para la carga de datos, los estados, el mapa y el filtro por alcaldía, y
+  propuso los mensajes. Se entregaron como paquetes de pasos aplicados a mano, un commit
+  a la vez y con las pruebas primero en rojo.
+- **Cómo se verificó:** pruebas, lint y build en cada paso; Claude Code comprobó las
+  APIs de Angular y MapLibre contra `node_modules`, y la app se revisó en el navegador
+  con el mapa real, en escritorio y a 360 px.
+- **Qué propuso la IA:**
+  - JSON estático validado en tiempo de ejecución.
+  - MapLibre detrás de una interfaz propia, cargado con `@defer` y probado con un motor
+    falso.
+  - El filtro por alcaldía guardado en la URL.
+- **Pruebas que se reemplazaron:** la del área vacía del mapa y la de la lista de conteos
+  por alcaldía, porque el mapa y el selector sustituyen lo que comprobaban.
+- **Qué se reescribió tras revisarlo:** dos pruebas (el orden alfabético con acentos y
+  la señal de cancelación en las dos peticiones) y los mensajes de commit que no
+  describían el diff.
+- **Desviaciones de DISENO aceptadas:** elegir alcaldía se queda en Mapa y el texto de
+  error del mapa menciona una lista que aún no existe; se ajustan con Recomendación.
+- **Riesgo y mitigación:** la revisión con el mapa real salió bien (grupos, calles,
+  globo, teclado, filtro y móvil); el fallo de OpenFreeMap solo está probado con el
+  motor falso.
