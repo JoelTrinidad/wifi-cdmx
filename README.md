@@ -53,11 +53,12 @@ modificados.
 Requiere Node 26 y npm. Si usas nvm, `nvm install` toma la versión del proyecto.
 
 ```bash
-npm ci        # instala dependencias
-npm start     # servidor de desarrollo en http://localhost:4200
-npm test      # pruebas de la app con Vitest
-npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en plantillas
-npm run build # compilación de producción en dist/wifi-cdmx/browser
+npm ci                # instala dependencias
+npm start             # servidor de desarrollo en http://localhost:4200
+npm test              # pruebas de la app con Vitest
+npm run lint          # ESLint con angular-eslint, incluidas reglas de accesibilidad en plantillas
+npm run format:check  # formato con Prettier
+npm run build         # compilación de producción en dist/wifi-cdmx/browser
 ```
 
 **Firebase:** [`firebase-config.json`](src/app/core/firebase/firebase-config.json) es la
@@ -89,9 +90,9 @@ npm run test:rules
 ```
 
 **Integración continua:** [GitHub Actions](.github/workflows/ci.yml) corre `npm ci`,
-lint, pruebas y build de la app, tipos y pruebas de `tools/` y, en un trabajo aparte,
-las pruebas de las reglas, en cada pull request a `main` y en cada push a `main`, con la
-versión de Node de `.nvmrc`.
+lint, formato, pruebas y build de la app, tipos y pruebas de `tools/` y, en un trabajo
+aparte, las pruebas de las reglas, en cada pull request a `main` y en cada push a `main`,
+con la versión de Node de `.nvmrc`.
 
 **Despliegue en Firebase Hosting** (proyecto `wifi-cdmx-a50b8`):
 

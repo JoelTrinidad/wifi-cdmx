@@ -1,0 +1,8 @@
+# Archivos generados: los escriben el ETL, la CLI de Firebase y npm.
+public/data/
+tools/etl/report.md
+src/app/core/firebase/firebase-config.json
+package-lock.json
+
+# Ajustes del editor.
+.vscode/

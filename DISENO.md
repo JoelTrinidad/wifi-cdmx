@@ -47,14 +47,14 @@ mano: el número de sitios (27,486) se cuenta en `sites.json` y la fecha de los 
 
 Los datos conservan el valor original; solo la interfaz usa un nombre corto.
 
-| Valor en los datos | En la interfaz |
-|---|---|
-| Clinicas, Centros de Salud y Hospitales | Salud |
-| Sitios Publicos (Albergues, Bibliotecas, Centros Culturales, Embarcaderos, Museos, Parques,etc) | Sitio público |
-| Transporte (Metrobus, Cablebus, Tren Ligero, Trolebus, etc.) | Transporte |
-| Colonias Periféricas | Colonias periféricas |
-| Unidades Habitacionales | Unidad habitacional |
-| Poste C5, MiCalle, Escuelas, Pilares, Aeropuerto, Utopías | Igual |
+| Valor en los datos                                                                              | En la interfaz       |
+| ----------------------------------------------------------------------------------------------- | -------------------- |
+| Clinicas, Centros de Salud y Hospitales                                                         | Salud                |
+| Sitios Publicos (Albergues, Bibliotecas, Centros Culturales, Embarcaderos, Museos, Parques,etc) | Sitio público        |
+| Transporte (Metrobus, Cablebus, Tren Ligero, Trolebus, etc.)                                    | Transporte           |
+| Colonias Periféricas                                                                            | Colonias periféricas |
+| Unidades Habitacionales                                                                         | Unidad habitacional  |
+| Poste C5, MiCalle, Escuelas, Pilares, Aeropuerto, Utopías                                       | Igual                |
 
 Si un sitio tiene varios programas, se muestran todos unidos con « y »: «Escuelas y
 Pilares · Iztapalapa».
@@ -85,11 +85,11 @@ Reglas:
   nunca va en la URL ni se guarda.**
 - **Rutas,** todas con carga diferida:
 
-  | Ruta | Sección | Título del documento |
-  |---|---|---|
-  | `/mapa` (inicio; `/` redirige aquí) | Mapa | Mapa · Wi-Fi CDMX |
-  | `/recomendacion` | Recomendación | Recomendación · Wi-Fi CDMX |
-  | `/favoritos` | Favoritos | Favoritos · Wi-Fi CDMX |
+  | Ruta                                | Sección       | Título del documento       |
+  | ----------------------------------- | ------------- | -------------------------- |
+  | `/mapa` (inicio; `/` redirige aquí) | Mapa          | Mapa · Wi-Fi CDMX          |
+  | `/recomendacion`                    | Recomendación | Recomendación · Wi-Fi CDMX |
+  | `/favoritos`                        | Favoritos     | Favoritos · Wi-Fi CDMX     |
 
 No hay pantalla de detalle, porque la tarjeta ya muestra la información.
 
@@ -126,12 +126,12 @@ muestra con CSS según la vista (mapa o lista), sin destruirlo, y se llama a
 
 ## 4. Pantallas
 
-| Vista | Móvil | Escritorio |
-|---|---|---|
-| Mapa (inicio) | Búsqueda abierta, tres datos en una línea y mapa con grupos | Separador «Toda la ciudad», titular, búsqueda y tres datos; mapa a la derecha |
-| Mapa con filtro | Resumen de búsqueda y mapa filtrado | Separador con la alcaldía, búsqueda y «Ver toda la ciudad» |
-| Recomendación | Resumen de búsqueda, «Ver mapa / Ver lista» y paginación | Búsqueda, separador con origen, «¿Cómo se ordena?», lista paginada y mapa |
-| Favoritos | Nota, «Ver mapa / Ver lista» y tarjetas de favorito | Nota y tarjetas de favorito en el panel; mapa a la derecha |
+| Vista           | Móvil                                                       | Escritorio                                                                    |
+| --------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Mapa (inicio)   | Búsqueda abierta, tres datos en una línea y mapa con grupos | Separador «Toda la ciudad», titular, búsqueda y tres datos; mapa a la derecha |
+| Mapa con filtro | Resumen de búsqueda y mapa filtrado                         | Separador con la alcaldía, búsqueda y «Ver toda la ciudad»                    |
+| Recomendación   | Resumen de búsqueda, «Ver mapa / Ver lista» y paginación    | Búsqueda, separador con origen, «¿Cómo se ordena?», lista paginada y mapa     |
+| Favoritos       | Nota, «Ver mapa / Ver lista» y tarjetas de favorito         | Nota y tarjetas de favorito en el panel; mapa a la derecha                    |
 
 ```text
 Móvil · Mapa (inicio)        Móvil · Recomendación        Escritorio · Recomendación
@@ -188,7 +188,7 @@ Móvil · Mapa (inicio)        Móvil · Recomendación        Escritorio · Rec
 - «N puntos de acceso en el sitio».
 - «N puntos a menos de 250 m».
 - Razón en una frase.
-- Marcas «Recomendado» y «Seleccionado». *Propuesta:* «Recomendado» solo en el
+- Marcas «Recomendado» y «Seleccionado». _Propuesta:_ «Recomendado» solo en el
   primer resultado de la página 1, para que la marca signifique algo.
 
 Las razones de la maqueta («Muy cerca y con muchos puntos alrededor.», «El más
@@ -240,22 +240,22 @@ Móvil · Favoritos            Escritorio · Favoritos
 
 ### `shared/ui/`
 
-| Componente | Entradas | Salidas | Lo usan |
-|---|---|---|---|
-| `appBoton` (directiva) | `variante: 'principal' \| 'secundario'`, `deshabilitado` (pone `aria-disabled`) | — | Todos |
-| `app-barra-superior` | — (la sección activa sale de `RouterLink` con `ariaCurrentWhenActive="page"`) | — | Shell |
-| `app-nav-inferior` | — (igual que la barra) | — | Shell, móvil |
-| `app-selector-alcaldia` | `valor`, `alcaldias`, `deshabilitado` | `cambio` | `app-busqueda` |
-| `app-busqueda` | `alcaldia`, `origen`, `abierta`, `cargando` | `alcaldiaCambio`, `usarUbicacion`, `abrir`, `cerrar` | Mapa, Recomendación |
-| `app-boton-ubicacion` | `estado`, `disponible` | `usar` | Mapa, Recomendación |
-| `app-separador` | `etiqueta`, `nota?` | — | Mapa, Recomendación |
-| `app-datos-resumen` | `sitios`, `alcaldias`, `fecha` | — | Mapa |
-| `app-tarjeta-resultado` | `sitio`, `modo: 'resultado' \| 'favorito'`, `numero?` (en ambos modos), `distancia?` (con su rumbo, solo si hay origen), `recomendado`, `seleccionado`, `favorito`, `favoritoListo` | `seleccionar`, `alternarFavorito` | Recomendación, Favoritos, mapa móvil |
-| `app-paginador` | `pagina`, `total` | `cambio` | Recomendación |
-| `app-conmutador-vista` | `vista: 'mapa' \| 'lista'` | `cambio` | Recomendación, Favoritos |
-| `app-estado-panel` | `tipo` (sección 6), `variante: 'bloque' \| 'aviso'` | `accion`, `cerrar` | Todas |
-| `app-esqueleto-lista` | `texto`, `filas` | — | Recomendación, Favoritos |
-| `app-mapa` | `puntos`, `resultados`, `origen`, `seleccion`, `filtro` | `seleccionar`, `error` | Shell, dentro de `@defer` |
+| Componente              | Entradas                                                                                                                                                                            | Salidas                                              | Lo usan                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------ |
+| `appBoton` (directiva)  | `variante: 'principal' \| 'secundario'`, `deshabilitado` (pone `aria-disabled`)                                                                                                     | —                                                    | Todos                                |
+| `app-barra-superior`    | — (la sección activa sale de `RouterLink` con `ariaCurrentWhenActive="page"`)                                                                                                       | —                                                    | Shell                                |
+| `app-nav-inferior`      | — (igual que la barra)                                                                                                                                                              | —                                                    | Shell, móvil                         |
+| `app-selector-alcaldia` | `valor`, `alcaldias`, `deshabilitado`                                                                                                                                               | `cambio`                                             | `app-busqueda`                       |
+| `app-busqueda`          | `alcaldia`, `origen`, `abierta`, `cargando`                                                                                                                                         | `alcaldiaCambio`, `usarUbicacion`, `abrir`, `cerrar` | Mapa, Recomendación                  |
+| `app-boton-ubicacion`   | `estado`, `disponible`                                                                                                                                                              | `usar`                                               | Mapa, Recomendación                  |
+| `app-separador`         | `etiqueta`, `nota?`                                                                                                                                                                 | —                                                    | Mapa, Recomendación                  |
+| `app-datos-resumen`     | `sitios`, `alcaldias`, `fecha`                                                                                                                                                      | —                                                    | Mapa                                 |
+| `app-tarjeta-resultado` | `sitio`, `modo: 'resultado' \| 'favorito'`, `numero?` (en ambos modos), `distancia?` (con su rumbo, solo si hay origen), `recomendado`, `seleccionado`, `favorito`, `favoritoListo` | `seleccionar`, `alternarFavorito`                    | Recomendación, Favoritos, mapa móvil |
+| `app-paginador`         | `pagina`, `total`                                                                                                                                                                   | `cambio`                                             | Recomendación                        |
+| `app-conmutador-vista`  | `vista: 'mapa' \| 'lista'`                                                                                                                                                          | `cambio`                                             | Recomendación, Favoritos             |
+| `app-estado-panel`      | `tipo` (sección 6), `variante: 'bloque' \| 'aviso'`                                                                                                                                 | `accion`, `cerrar`                                   | Todas                                |
+| `app-esqueleto-lista`   | `texto`, `filas`                                                                                                                                                                    | —                                                    | Recomendación, Favoritos             |
+| `app-mapa`              | `puntos`, `resultados`, `origen`, `seleccion`, `filtro`                                                                                                                             | `seleccionar`, `error`                               | Shell, dentro de `@defer`            |
 
 - `app-busqueda` incluye el resumen contraído de móvil («Cambiar») y la búsqueda
   abierta («Usar mi ubicación», «Cerrar»).
@@ -293,22 +293,22 @@ botón y tipografía van en `src/styles.scss`. Cada componente solo lleva lo suy
 `app-estado-panel` muestra icono, título, texto y una acción opcional. Los textos son
 exactamente estos.
 
-| Tipo | Dónde | `role` | Título | Texto | Acción | Foco |
-|---|---|---|---|---|---|---|
-| Cargando sitios | Panel (lista); en móvil, contenido | `status` | «Cargando sitios…» | Esqueleto de 4 tarjetas con `aria-busy="true"`; selector y ubicación deshabilitados | — | No se mueve |
-| `vacio` | Lista | `status` | No hay sitios para mostrar | Prueba con otra alcaldía o consulta toda la ciudad. | Ver toda la ciudad | No se mueve |
-| `denegada` | Bajo la búsqueda (en móvil no se contrae) | `alert` | No tenemos permiso para usar tu ubicación | Elige una alcaldía y mediremos las distancias desde su centro. Para usar tu ubicación, activa el permiso en el navegador. | Ninguna: el selector está al lado | Se queda en «Usar mi ubicación» |
-| `sin-ubicacion` *(nuevo)* | Bajo la búsqueda (en móvil no se contrae). Ubicación no disponible, tiempo agotado o navegador sin soporte | `alert` | No pudimos obtener tu ubicación | Elige una alcaldía y mediremos las distancias desde su centro. | Reintentar, solo si el navegador tiene geolocalización | Se queda en «Usar mi ubicación» |
-| `sin-cercanos` *(nuevo)* | Lista, con origen en la ubicación y ningún sitio dentro del radio | `status` | No hay sitios cerca de tu ubicación | Elige una alcaldía para ver los sitios desde su centro. | Ninguna: el selector está en la búsqueda | No se mueve |
-| `error-datos` | Panel completo; en móvil, contenido | `alert` | No pudimos cargar los datos | Revisa tu conexión y vuelve a intentarlo. | Reintentar | Se queda donde estaba |
-| `error-mapa` | Sobre el área del mapa; la lista sigue igual | `alert` | No se pudo cargar el mapa | La lista sigue funcionando: puedes revisar resultados y guardar favoritos. | Reintentar mapa (en móvil, además, «Ver lista») | No se mueve |
-| `sin-eleccion` *(nuevo)* | Recomendación sin origen elegido | `status` | Elige desde dónde buscar | Usa tu ubicación o elige una alcaldía para ver los sitios más cercanos. | Ninguna: la búsqueda está encima | — |
-| Cargando mapa *(nuevo)* | Área del mapa (`@placeholder` y `@loading`) | `status` | «Cargando mapa…» | Fondo `--mapa-fondo`, sin animación con `prefers-reduced-motion`; la lista ya funciona | — | No se mueve |
-| Buscando ubicación *(nuevo)* | Botón «Usar mi ubicación» | `status` | «Buscando tu ubicación…» | El botón queda deshabilitado mientras el navegador responde | — | Se queda en el botón |
-| Cargando favoritos *(nuevo)* | Favoritos | `status` | «Cargando favoritos…» | Esqueleto | — | — |
-| `sin-favoritos` *(nuevo)* | Favoritos | `status` | Aún no tienes favoritos | Toca la estrella de un sitio en Recomendación para guardarlo aquí. | Ir a recomendación | — |
-| `error-favoritos` *(nuevo)* | Favoritos | `alert` | No pudimos cargar tus favoritos | Revisa tu conexión y vuelve a intentarlo. | Reintentar | — |
-| `error-guardar` *(nuevo, variante `aviso`)* | Encima del paginador (escritorio) o de la navegación (móvil) | `alert` | No pudimos guardar el favorito / No pudimos quitar el favorito | Revisa tu conexión y vuelve a intentarlo. | Reintentar · Cerrar | Se queda en la estrella |
+| Tipo                                        | Dónde                                                                                                      | `role`   | Título                                                         | Texto                                                                                                                     | Acción                                                 | Foco                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| Cargando sitios                             | Panel (lista); en móvil, contenido                                                                         | `status` | «Cargando sitios…»                                             | Esqueleto de 4 tarjetas con `aria-busy="true"`; selector y ubicación deshabilitados                                       | —                                                      | No se mueve                     |
+| `vacio`                                     | Lista                                                                                                      | `status` | No hay sitios para mostrar                                     | Prueba con otra alcaldía o consulta toda la ciudad.                                                                       | Ver toda la ciudad                                     | No se mueve                     |
+| `denegada`                                  | Bajo la búsqueda (en móvil no se contrae)                                                                  | `alert`  | No tenemos permiso para usar tu ubicación                      | Elige una alcaldía y mediremos las distancias desde su centro. Para usar tu ubicación, activa el permiso en el navegador. | Ninguna: el selector está al lado                      | Se queda en «Usar mi ubicación» |
+| `sin-ubicacion` _(nuevo)_                   | Bajo la búsqueda (en móvil no se contrae). Ubicación no disponible, tiempo agotado o navegador sin soporte | `alert`  | No pudimos obtener tu ubicación                                | Elige una alcaldía y mediremos las distancias desde su centro.                                                            | Reintentar, solo si el navegador tiene geolocalización | Se queda en «Usar mi ubicación» |
+| `sin-cercanos` _(nuevo)_                    | Lista, con origen en la ubicación y ningún sitio dentro del radio                                          | `status` | No hay sitios cerca de tu ubicación                            | Elige una alcaldía para ver los sitios desde su centro.                                                                   | Ninguna: el selector está en la búsqueda               | No se mueve                     |
+| `error-datos`                               | Panel completo; en móvil, contenido                                                                        | `alert`  | No pudimos cargar los datos                                    | Revisa tu conexión y vuelve a intentarlo.                                                                                 | Reintentar                                             | Se queda donde estaba           |
+| `error-mapa`                                | Sobre el área del mapa; la lista sigue igual                                                               | `alert`  | No se pudo cargar el mapa                                      | La lista sigue funcionando: puedes revisar resultados y guardar favoritos.                                                | Reintentar mapa (en móvil, además, «Ver lista»)        | No se mueve                     |
+| `sin-eleccion` _(nuevo)_                    | Recomendación sin origen elegido                                                                           | `status` | Elige desde dónde buscar                                       | Usa tu ubicación o elige una alcaldía para ver los sitios más cercanos.                                                   | Ninguna: la búsqueda está encima                       | —                               |
+| Cargando mapa _(nuevo)_                     | Área del mapa (`@placeholder` y `@loading`)                                                                | `status` | «Cargando mapa…»                                               | Fondo `--mapa-fondo`, sin animación con `prefers-reduced-motion`; la lista ya funciona                                    | —                                                      | No se mueve                     |
+| Buscando ubicación _(nuevo)_                | Botón «Usar mi ubicación»                                                                                  | `status` | «Buscando tu ubicación…»                                       | El botón queda deshabilitado mientras el navegador responde                                                               | —                                                      | Se queda en el botón            |
+| Cargando favoritos _(nuevo)_                | Favoritos                                                                                                  | `status` | «Cargando favoritos…»                                          | Esqueleto                                                                                                                 | —                                                      | —                               |
+| `sin-favoritos` _(nuevo)_                   | Favoritos                                                                                                  | `status` | Aún no tienes favoritos                                        | Toca la estrella de un sitio en Recomendación para guardarlo aquí.                                                        | Ir a recomendación                                     | —                               |
+| `error-favoritos` _(nuevo)_                 | Favoritos                                                                                                  | `alert`  | No pudimos cargar tus favoritos                                | Revisa tu conexión y vuelve a intentarlo.                                                                                 | Reintentar                                             | —                               |
+| `error-guardar` _(nuevo, variante `aviso`)_ | Encima del paginador (escritorio) o de la navegación (móvil)                                               | `alert`  | No pudimos guardar el favorito / No pudimos quitar el favorito | Revisa tu conexión y vuelve a intentarlo.                                                                                 | Reintentar · Cerrar                                    | Se queda en la estrella         |
 
 Detalles:
 
@@ -323,12 +323,12 @@ Detalles:
 
 **Anuncios** (región `aria-live="polite"`, siempre presente en el panel):
 
-| Momento | Texto |
-|---|---|
-| Resultados por alcaldía | «40 sitios en Iztapalapa, ordenados por puntuación. Página 1 de 4.» |
+| Momento                  | Texto                                                                       |
+| ------------------------ | --------------------------------------------------------------------------- |
+| Resultados por alcaldía  | «40 sitios en Iztapalapa, ordenados por puntuación. Página 1 de 4.»         |
 | Resultados por ubicación | «40 sitios cerca de tu ubicación, ordenados por puntuación. Página 1 de 4.» |
-| Cambio de página | «Página 2 de 4» |
-| Favorito | «Guardado en favoritos» / «Quitado de favoritos» |
+| Cambio de página         | «Página 2 de 4»                                                             |
+| Favorito                 | «Guardado en favoritos» / «Quitado de favoritos»                            |
 
 Las cifras de la tabla son de ejemplo; el texto se arma con los valores reales.
 
@@ -337,16 +337,16 @@ Las cifras de la tabla son de ejemplo; el texto se arma con los valores reales.
 El juego completo está en `docs/diseno/referencia/tokens.css` y se traslada a
 `src/styles.scss` como propiedades personalizadas.
 
-| Grupo | Tokens | Regla de uso |
-|---|---|---|
-| Vidrio | `--vidrio` rgba(16,21,28,.72), `--vidrio-solido` (.94), `--vidrio-borde`, `--velo`, `--velo-inferior`, `--superficie`, `--hueso` | El vidrio no baja de .72. `--vidrio-borde` es decorativo (2.3:1), nunca borde de control |
-| Texto | `--texto` #FFF, `--texto-secundario` #E3E8EF, `--texto-deshabilitado` #AEB7C4 | Sobre vidrio. El deshabilitado va con borde discontinuo |
-| Acento | `--primario` #A9D3FF, `--recomendado` #FFD08A | Solo sobre vidrio. «Recomendado» siempre con texto o icono, con texto `--boton-texto` |
-| Controles | `--borde-control` #C5CDD8, `--borde-control-claro` #5B6675, `--boton-fondo`, `--boton-texto`, `--foco`, `--foco-claro`, `--toque-min` 44px | Sobre claro (mapa, barra, blanco): `--borde-control-claro` y `--foco-claro` |
-| Barra | `--barra` rgba(255,255,255,.88), `--barra-texto` #1A1F26, `--barra-activo` #0B5CAD | La sección activa, además, en negrita y subrayada |
-| Mapa | `--mapa-fondo` #EDEFEA, `--mapa-grupo` #174A7E, calles, parques y agua | Mapa claro, nunca desenfocado |
-| Forma | `--radio-recuadro` 24, `--radio-tarjeta` 14, `--radio-pildora`, `--espacio-1…6` (4–32 px) | Espaciado en múltiplos de 4 px |
-| Tipografía | `--font-sistema`, `--font-serif`; `--text-titular/titulo/cuerpo/secundario/nota` | Serif solo en el titular. Mínimo 14 px para contenido; 12 px solo en atribución, navegación inferior y etiqueta del separador |
+| Grupo      | Tokens                                                                                                                                     | Regla de uso                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Vidrio     | `--vidrio` rgba(16,21,28,.72), `--vidrio-solido` (.94), `--vidrio-borde`, `--velo`, `--velo-inferior`, `--superficie`, `--hueso`           | El vidrio no baja de .72. `--vidrio-borde` es decorativo (2.3:1), nunca borde de control                                      |
+| Texto      | `--texto` #FFF, `--texto-secundario` #E3E8EF, `--texto-deshabilitado` #AEB7C4                                                              | Sobre vidrio. El deshabilitado va con borde discontinuo                                                                       |
+| Acento     | `--primario` #A9D3FF, `--recomendado` #FFD08A                                                                                              | Solo sobre vidrio. «Recomendado» siempre con texto o icono, con texto `--boton-texto`                                         |
+| Controles  | `--borde-control` #C5CDD8, `--borde-control-claro` #5B6675, `--boton-fondo`, `--boton-texto`, `--foco`, `--foco-claro`, `--toque-min` 44px | Sobre claro (mapa, barra, blanco): `--borde-control-claro` y `--foco-claro`                                                   |
+| Barra      | `--barra` rgba(255,255,255,.88), `--barra-texto` #1A1F26, `--barra-activo` #0B5CAD                                                         | La sección activa, además, en negrita y subrayada                                                                             |
+| Mapa       | `--mapa-fondo` #EDEFEA, `--mapa-grupo` #174A7E, calles, parques y agua                                                                     | Mapa claro, nunca desenfocado                                                                                                 |
+| Forma      | `--radio-recuadro` 24, `--radio-tarjeta` 14, `--radio-pildora`, `--espacio-1…6` (4–32 px)                                                  | Espaciado en múltiplos de 4 px                                                                                                |
+| Tipografía | `--font-sistema`, `--font-serif`; `--text-titular/titulo/cuerpo/secundario/nota`                                                           | Serif solo en el titular. Mínimo 14 px para contenido; 12 px solo en atribución, navegación inferior y etiqueta del separador |
 
 **Fondo y desenfoque**
 
@@ -379,29 +379,29 @@ logotipo; el nombre se escribe en texto.
 
 ## 8. Accesibilidad (WCAG 2.2 AA)
 
-| Criterio | Cómo se cumple |
-|---|---|
-| 1.1.1 Contenido no textual | La foto es fondo CSS decorativo. Los iconos llevan texto o `aria-label`. El mapa es una `region` con el nombre «Mapa de puntos de Wi-Fi gratuito. La lista ofrece las mismas acciones.» |
-| 1.3.1 Información y relaciones | Un `h1` (Wi-Fi CDMX) y un `h2` por panel. Resultados en `<ol>`. `<label>` visible en el selector. Las líneas del separador llevan `aria-hidden` |
-| 1.4.1 Uso del color | La selección se indica con borde, número relleno y el texto «Seleccionado». El favorito, con estrella vacía o rellena más `aria-pressed` |
-| 1.4.3 / 1.4.11 Contraste | Valores de la sección 7. Marcadores y controles sobre el mapa usan `--borde-control-claro` o contorno oscuro |
-| 1.4.4 / 1.4.10 Cambio de tamaño y reflujo | Unidades relativas para el texto. Sin desplazamiento horizontal a 320 px. Con zoom alto se pasa a la composición móvil |
-| 1.4.12 Espaciado del texto | Sin alturas fijas en tarjetas, botones ni estados |
-| 1.4.13 Contenido al pasar el puntero | El rótulo del punto suelto aparece al pulsar, no al pasar el puntero. Se cierra con Esc, con «Cerrar» o al pulsar fuera, y no desaparece al moverse sobre él. Su información (programa, alcaldía y puntos de acceso) también está en las tarjetas |
-| 2.1.1 Teclado | Todo (elegir origen, seleccionar, paginar y guardar) se hace desde la lista sin el mapa. Los controles de zoom son botones |
-| 2.2.1 Tiempo ajustable | Ningún aviso se cierra solo |
-| 2.4.1 Evitar bloques | Enlace «Saltar al panel» como primer elemento enfocable |
-| 2.4.2 Título de página | Un título por ruta (sección 2) |
-| 2.4.3 Orden del foco | Una regla por origen del cambio. (1) Con la barra superior o la navegación inferior, el foco va al `h2` del panel (`tabindex="-1"`). (2) Desde la búsqueda (elegir alcaldía o ubicación), el foco queda en el mismo control en la vista nueva: el selector o «Usar mi ubicación» en escritorio, «Cambiar» en móvil, porque la búsqueda se contrae. (3) Al cambiar de página, va al encabezado de la lista |
-| 2.4.7 Foco visible | Anillo de 3 px: `--foco` sobre vidrio y `--foco-claro` sobre claro |
-| 2.4.11 Foco no oculto | La navegación inferior, el paginador y el aviso fijos no tapan el elemento enfocado: `scroll-padding` en el contenedor y `scroll-margin` en las tarjetas |
-| 2.5.7 Movimientos de arrastre | Mover el mapa tiene alternativas: botones de zoom, seleccionar en la lista (centra el mapa) y la lista completa |
-| 2.5.8 Tamaño del objetivo | Todo control mide al menos 44 × 44 px |
-| 3.1.1 Idioma | `lang="es-MX"` en `index.html` |
-| 3.2.2 Al recibir entradas | Elegir alcaldía cambia de sección, y la pista visible del selector lo avisa antes («Al elegir verás los sitios recomendados.»). Seleccionar una tarjeta no cambia de vista. Riesgo por probar: en algunos navegadores el `<select>` nativo dispara `change` con las flechas estando cerrado; si pasa, el cambio de sección se aplica solo al confirmar |
-| 3.3.1 Identificación de errores | Cada error dice qué pasó y qué hacer (sección 6) |
-| 4.1.2 Nombre, función y valor | `aria-current="page"` en la sección activa, `aria-pressed` en el favorito y el conmutador, `aria-expanded` en «Cambiar» y «Cerrar», `aria-disabled` en extremos del paginador. Favorito con nombre «Favorito: Programa · Alcaldía, resultado N» en Recomendación y «Favorito: Programa · Alcaldía, número N» en Favoritos |
-| 4.1.3 Mensajes de estado | Cargando, vacío y anuncios con `status` o `polite`; errores con `alert` |
+| Criterio                                  | Cómo se cumple                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Contenido no textual                | La foto es fondo CSS decorativo. Los iconos llevan texto o `aria-label`. El mapa es una `region` con el nombre «Mapa de puntos de Wi-Fi gratuito. La lista ofrece las mismas acciones.»                                                                                                                                                                                                                   |
+| 1.3.1 Información y relaciones            | Un `h1` (Wi-Fi CDMX) y un `h2` por panel. Resultados en `<ol>`. `<label>` visible en el selector. Las líneas del separador llevan `aria-hidden`                                                                                                                                                                                                                                                           |
+| 1.4.1 Uso del color                       | La selección se indica con borde, número relleno y el texto «Seleccionado». El favorito, con estrella vacía o rellena más `aria-pressed`                                                                                                                                                                                                                                                                  |
+| 1.4.3 / 1.4.11 Contraste                  | Valores de la sección 7. Marcadores y controles sobre el mapa usan `--borde-control-claro` o contorno oscuro                                                                                                                                                                                                                                                                                              |
+| 1.4.4 / 1.4.10 Cambio de tamaño y reflujo | Unidades relativas para el texto. Sin desplazamiento horizontal a 320 px. Con zoom alto se pasa a la composición móvil                                                                                                                                                                                                                                                                                    |
+| 1.4.12 Espaciado del texto                | Sin alturas fijas en tarjetas, botones ni estados                                                                                                                                                                                                                                                                                                                                                         |
+| 1.4.13 Contenido al pasar el puntero      | El rótulo del punto suelto aparece al pulsar, no al pasar el puntero. Se cierra con Esc, con «Cerrar» o al pulsar fuera, y no desaparece al moverse sobre él. Su información (programa, alcaldía y puntos de acceso) también está en las tarjetas                                                                                                                                                         |
+| 2.1.1 Teclado                             | Todo (elegir origen, seleccionar, paginar y guardar) se hace desde la lista sin el mapa. Los controles de zoom son botones                                                                                                                                                                                                                                                                                |
+| 2.2.1 Tiempo ajustable                    | Ningún aviso se cierra solo                                                                                                                                                                                                                                                                                                                                                                               |
+| 2.4.1 Evitar bloques                      | Enlace «Saltar al panel» como primer elemento enfocable                                                                                                                                                                                                                                                                                                                                                   |
+| 2.4.2 Título de página                    | Un título por ruta (sección 2)                                                                                                                                                                                                                                                                                                                                                                            |
+| 2.4.3 Orden del foco                      | Una regla por origen del cambio. (1) Con la barra superior o la navegación inferior, el foco va al `h2` del panel (`tabindex="-1"`). (2) Desde la búsqueda (elegir alcaldía o ubicación), el foco queda en el mismo control en la vista nueva: el selector o «Usar mi ubicación» en escritorio, «Cambiar» en móvil, porque la búsqueda se contrae. (3) Al cambiar de página, va al encabezado de la lista |
+| 2.4.7 Foco visible                        | Anillo de 3 px: `--foco` sobre vidrio y `--foco-claro` sobre claro                                                                                                                                                                                                                                                                                                                                        |
+| 2.4.11 Foco no oculto                     | La navegación inferior, el paginador y el aviso fijos no tapan el elemento enfocado: `scroll-padding` en el contenedor y `scroll-margin` en las tarjetas                                                                                                                                                                                                                                                  |
+| 2.5.7 Movimientos de arrastre             | Mover el mapa tiene alternativas: botones de zoom, seleccionar en la lista (centra el mapa) y la lista completa                                                                                                                                                                                                                                                                                           |
+| 2.5.8 Tamaño del objetivo                 | Todo control mide al menos 44 × 44 px                                                                                                                                                                                                                                                                                                                                                                     |
+| 3.1.1 Idioma                              | `lang="es-MX"` en `index.html`                                                                                                                                                                                                                                                                                                                                                                            |
+| 3.2.2 Al recibir entradas                 | Elegir alcaldía cambia de sección, y la pista visible del selector lo avisa antes («Al elegir verás los sitios recomendados.»). Seleccionar una tarjeta no cambia de vista. Riesgo por probar: en algunos navegadores el `<select>` nativo dispara `change` con las flechas estando cerrado; si pasa, el cambio de sección se aplica solo al confirmar                                                    |
+| 3.3.1 Identificación de errores           | Cada error dice qué pasó y qué hacer (sección 6)                                                                                                                                                                                                                                                                                                                                                          |
+| 4.1.2 Nombre, función y valor             | `aria-current="page"` en la sección activa, `aria-pressed` en el favorito y el conmutador, `aria-expanded` en «Cambiar» y «Cerrar», `aria-disabled` en extremos del paginador. Favorito con nombre «Favorito: Programa · Alcaldía, resultado N» en Recomendación y «Favorito: Programa · Alcaldía, número N» en Favoritos                                                                                 |
+| 4.1.3 Mensajes de estado                  | Cargando, vacío y anuncios con `status` o `polite`; errores con `alert`                                                                                                                                                                                                                                                                                                                                   |
 
 ## 9. Atribuciones
 
