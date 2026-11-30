@@ -30,6 +30,17 @@ Lo que hace la app:
 - La ubicación es opcional. Sin ella, las distancias se miden desde el centro de la
   alcaldía elegida.
 
+**Cómo se puntúa:** desde el centro de la alcaldía se consideran los sitios a menos de
+1 km. Cada uno recibe `100 × (0.6 × cercanía + 0.4 × densidad)`:
+
+- **Cercanía:** `1 − distancia / 1 km`.
+- **Densidad:** `ln(1 + puntos a 250 m) / ln(1 + máximo entre los candidatos)`.
+
+Se conservan los 40 mejores. La razón de cada sitio combina su distancia («Muy cerca»
+hasta 250 m, «Cerca» hasta 600 m, «Más lejos») y los puntos a su alrededor (muchos desde
+20, densidad media desde 10). Los pesos y umbrales son una decisión propia, ajustable en
+[`score.ts`](src/app/core/recomendacion/score.ts).
+
 La interfaz sigue [DISENO.md](DISENO.md); las reglas de trabajo, [CLAUDE.md](CLAUDE.md).
 
 **Datos:** [Puntos de acceso WiFi en la CDMX](https://datos.cdmx.gob.mx/en/dataset/puntos-de-acceso-wifi-en-la-cdmx),
