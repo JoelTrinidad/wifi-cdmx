@@ -72,6 +72,8 @@
 
 .shell__panel {
   grid-area: panel;
+  // Contiene los textos .sr-only de la lista; sin esto estiran la página en móvil.
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-3);
