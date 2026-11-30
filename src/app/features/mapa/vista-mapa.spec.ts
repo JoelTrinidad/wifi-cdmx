@@ -117,6 +117,22 @@ describe('VistaMapa', () => {
     expect(raiz.querySelector('app-datos-resumen')).not.toBeNull();
   });
 
+  it('al reintentar deja el foco en el encabezado, porque el aviso desaparece', async () => {
+    let intentos = 0;
+    const { fixture, raiz } = crear(async () => {
+      if (++intentos === 1) throw new Error('sin red');
+      return DATASET_DE_PRUEBA;
+    });
+    document.body.append(raiz);
+    await fixture.whenStable();
+
+    raiz.querySelector<HTMLButtonElement>('app-estado-panel button')?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(raiz.querySelector('h2'));
+    raiz.remove();
+  });
+
   it('«Usar mi ubicación» la pide y lleva a Recomendación', async () => {
     const { fixture, raiz, geolocalizacion } = crear(async () => DATASET_DE_PRUEBA);
     await fixture.whenStable();

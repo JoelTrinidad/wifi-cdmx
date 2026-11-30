@@ -100,6 +100,17 @@ describe('VistaFavoritos', () => {
     expect(tarjetas(raiz).length).toBe(2);
   });
 
+  it('al reintentar los favoritos deja el foco en el encabezado', async () => {
+    const repositorio = crearRepositorioFalso(GUARDADOS);
+    repositorio.listar.mockRejectedValueOnce(new Error('sin red'));
+    const { fixture, raiz } = await crear({ repositorio });
+
+    boton(raiz, 'Reintentar')?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(raiz.querySelector('h2'));
+  });
+
   it('lista los favoritos numerados y dice dónde se guardan', async () => {
     const { raiz } = await crear();
 
@@ -190,6 +201,22 @@ describe('VistaFavoritos', () => {
 
     expect(raiz.textContent).toContain('No pudimos cargar los datos');
     expect(raiz.textContent).not.toContain('ya no aparece');
+  });
+
+  it('al reintentar los datos del mapa deja el foco en el encabezado', async () => {
+    let intentos = 0;
+    const { fixture, raiz } = await crear({
+      cargar: async () => {
+        if (++intentos === 1) throw new Error('sin red');
+        return DATASET_PARA_RECOMENDAR;
+      },
+    });
+
+    boton(raiz, 'Reintentar')?.click();
+    await fixture.whenStable();
+
+    expect(tarjetas(raiz).length).toBe(2);
+    expect(document.activeElement).toBe(raiz.querySelector('h2'));
   });
 
   it('con ubicación mide desde ella y lo dice', async () => {

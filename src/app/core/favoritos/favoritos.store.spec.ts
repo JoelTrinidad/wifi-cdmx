@@ -1,5 +1,6 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { Favorito } from './favorito.model';
 import { crearRepositorioFalso, favoritoDe, SITIO_A, SITIO_B } from './favoritos.fixtures';
 import { FavoritosRepository } from './favoritos.repository';
 import { FavoritosStore } from './favoritos.store';
@@ -78,6 +79,21 @@ describe('FavoritosStore', () => {
     await estable();
 
     expect(store.estado()).toBe('listo');
+  });
+
+  it('mientras reintenta indica que está cargando', async () => {
+    const repositorio = crearRepositorioFalso();
+    repositorio.listar
+      .mockRejectedValueOnce(new Error('sin red'))
+      .mockReturnValueOnce(new Promise<Favorito[]>(() => undefined));
+    const { store } = await cargado(repositorio);
+
+    store.reintentarCarga();
+    // Sin esperar a que se estabilice: la segunda carga nunca termina.
+    TestBed.tick();
+
+    expect(store.estado()).toBe('cargando');
+    expect(store.listos()).toBe(false);
   });
 
   it('guarda mostrando el cambio antes de que el servidor responda', async () => {
