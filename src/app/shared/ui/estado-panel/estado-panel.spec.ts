@@ -36,8 +36,15 @@ describe('EstadoPanel', () => {
       'sin-eleccion',
       'status',
       'Elige desde dónde buscar',
-      'Elige una alcaldía para ver los sitios más cercanos a su centro.',
+      'Usa tu ubicación o elige una alcaldía para ver los sitios más cercanos.',
       'Ver toda la ciudad',
+    ],
+    [
+      'sin-ubicacion',
+      'alert',
+      'No pudimos obtener tu ubicación',
+      'Elige una alcaldía y mediremos las distancias desde su centro.',
+      'Reintentar',
     ],
     [
       'sin-favoritos',
@@ -75,6 +82,27 @@ describe('EstadoPanel', () => {
     expect(caja?.querySelector('h3')?.textContent?.trim()).toBe(titulo);
     expect(caja?.querySelector('p')?.textContent?.trim()).toBe(texto);
     expect(caja?.querySelector('button')?.textContent?.trim()).toBe(accion);
+  });
+
+  it.each([
+    [
+      'denegada',
+      'alert',
+      'No tenemos permiso para usar tu ubicación',
+      'Elige una alcaldía y mediremos las distancias desde su centro. Para usar tu ubicación, activa el permiso en el navegador.',
+    ],
+    [
+      'sin-cercanos',
+      'status',
+      'No hay sitios cerca de tu ubicación',
+      'Elige una alcaldía para ver los sitios desde su centro.',
+    ],
+  ] as const)('muestra el estado %s sin acción', async (tipo, rol, titulo, texto) => {
+    const { raiz } = await crear(tipo, false);
+
+    const caja = raiz.querySelector(`[role="${rol}"]`);
+    expect(caja?.querySelector('h3')?.textContent?.trim()).toBe(titulo);
+    expect(caja?.querySelector('p')?.textContent?.trim()).toBe(texto);
   });
 
   it('emite la acción al pulsar el botón', async () => {

@@ -1,12 +1,15 @@
-import { Component } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { crearRepositorioFalso } from '../../core/favoritos/favoritos.fixtures';
 import { FavoritosRepository } from '../../core/favoritos/favoritos.repository';
 import { DATASET_PARA_RECOMENDAR } from '../../core/recomendacion/recomendacion.fixtures';
 import { RecomendacionStore } from '../../core/recomendacion/recomendacion.store';
+import { GEOLOCALIZACION } from '../../core/ubicacion/geolocalizacion';
+import { crearGeolocalizacionFalsa } from '../../core/ubicacion/geolocalizacion.fixtures';
 import type { WifiDataset } from '../../core/wifi/wifi-dataset';
 import { WifiRepository } from '../../core/wifi/wifi.repository';
+import { WifiStore } from '../../core/wifi/wifi.store';
 import { VistaRecomendacion } from './vista-recomendacion';
 
 @Component({ template: '' })
@@ -16,21 +19,29 @@ async function crear(
   url = '/recomendacion?alcaldia=iztapalapa',
   cargar: () => Promise<WifiDataset> = async () => DATASET_PARA_RECOMENDAR,
   favoritos = crearRepositorioFalso(),
+  estadoDeNavegacion?: Record<string, unknown>,
 ) {
+  const geolocalizacion = crearGeolocalizacionFalsa();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: WifiRepository, useValue: { cargar } },
       { provide: FavoritosRepository, useValue: favoritos },
+      { provide: GEOLOCALIZACION, useValue: geolocalizacion },
     ],
   });
   const router = TestBed.inject(Router);
-  await router.navigateByUrl(url);
+  await router.navigateByUrl(url, { state: estadoDeNavegacion });
+  // Quien llega desde otra vista ya trae los datos cargados.
+  if (estadoDeNavegacion) {
+    TestBed.inject(WifiStore);
+    await TestBed.inject(ApplicationRef).whenStable();
+  }
   const fixture = TestBed.createComponent(VistaRecomendacion);
   const raiz = fixture.nativeElement as HTMLElement;
   document.body.append(raiz);
   await fixture.whenStable();
-  return { fixture, raiz, router, favoritos };
+  return { fixture, raiz, router, favoritos, geolocalizacion };
 }
 
 const anuncio = (raiz: HTMLElement) =>
@@ -168,6 +179,81 @@ describe('VistaRecomendacion', () => {
 
     expect(desplazados.at(-1)).toBe('app-conmutador-vista');
     delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
+  describe('ubicación', () => {
+    const AQUI = { lat: 19.357, lng: -99.092 };
+    const boton = (raiz: HTMLElement) =>
+      raiz.querySelector<HTMLButtonElement>('app-boton-ubicacion button');
+
+    /** Pulsa «Usar mi ubicación», responde con `lugar` y espera a que la vista cambie. */
+    async function usarDesde(url: string, lugar = AQUI) {
+      const contexto = await crear(url);
+      boton(contexto.raiz)?.focus();
+      boton(contexto.raiz)?.click();
+      contexto.geolocalizacion.responder(lugar);
+      await new Promise((resolver) => setTimeout(resolver));
+      await contexto.fixture.whenStable();
+      return contexto;
+    }
+
+    it('sin alcaldía la ofrece sin pedirla todavía', async () => {
+      const { raiz, geolocalizacion } = await crear('/recomendacion');
+
+      expect(boton(raiz)?.textContent?.trim()).toBe('Usar mi ubicación');
+      expect(raiz.textContent).toContain('Usa tu ubicación o elige una alcaldía');
+      expect(geolocalizacion.getCurrentPosition).not.toHaveBeenCalled();
+    });
+
+    it('lista los sitios cercanos y dice desde dónde mide', async () => {
+      const { raiz } = await usarDesde('/recomendacion');
+
+      expect(raiz.querySelectorAll('ol li').length).toBe(10);
+      expect(raiz.textContent).toContain('Desde tu ubicación (en línea recta)');
+      expect(raiz.querySelector('details')?.textContent).toContain('cercanía a tu ubicación');
+      expect(raiz.querySelector('.filtro-quitar')).toBeNull();
+      expect(anuncio(raiz)).toBe(
+        '12 sitios cerca de tu ubicación, ordenados por puntuación. Página 1 de 2.',
+      );
+      expect(document.activeElement).toBe(boton(raiz));
+    });
+
+    it('desde una alcaldía, usar la ubicación quita el filtro', async () => {
+      const { raiz, router } = await usarDesde('/recomendacion?alcaldia=iztapalapa');
+
+      expect(router.url).toBe('/recomendacion');
+      expect(raiz.textContent).toContain('Desde tu ubicación');
+    });
+
+    it('si no hay sitios cerca lo dice y deja elegir alcaldía', async () => {
+      const { raiz } = await usarDesde('/recomendacion', { lat: 19.2, lng: -99.0 });
+
+      expect(raiz.textContent).toContain('No hay sitios cerca de tu ubicación');
+      expect(raiz.querySelector('ol')).toBeNull();
+      expect(raiz.querySelector('select')).not.toBeNull();
+    });
+
+    it('si se deniega, la lista de la alcaldía sigue', async () => {
+      const { fixture, raiz, router, geolocalizacion } = await crear();
+
+      boton(raiz)?.click();
+      geolocalizacion.fallar(1);
+      await fixture.whenStable();
+
+      expect(raiz.querySelector('[role="alert"]')?.textContent).toContain(
+        'No tenemos permiso para usar tu ubicación',
+      );
+      expect(raiz.querySelectorAll('ol li').length).toBe(10);
+      expect(router.url).toBe('/recomendacion?alcaldia=iztapalapa');
+    });
+
+    it('al llegar por el botón desde Mapa, el foco sigue en él', async () => {
+      const { raiz } = await crear('/recomendacion', undefined, undefined, {
+        enfocarBusqueda: 'ubicacion',
+      });
+
+      expect(document.activeElement).toBe(boton(raiz));
+    });
   });
 
   describe('favoritos', () => {

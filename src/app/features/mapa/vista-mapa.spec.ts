@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { GEOLOCALIZACION } from '../../core/ubicacion/geolocalizacion';
+import { crearGeolocalizacionFalsa } from '../../core/ubicacion/geolocalizacion.fixtures';
 import type { WifiDataset } from '../../core/wifi/wifi-dataset';
 import { DATASET_DE_PRUEBA } from '../../core/wifi/wifi.fixtures';
 import { WifiRepository } from '../../core/wifi/wifi.repository';
@@ -11,15 +13,17 @@ class Vacia {}
 
 function crear(cargar: () => Promise<WifiDataset>) {
   const repositorio = { cargar: vi.fn(cargar) };
+  const geolocalizacion = crearGeolocalizacionFalsa();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: WifiRepository, useValue: repositorio },
+      { provide: GEOLOCALIZACION, useValue: geolocalizacion },
     ],
   });
   const fixture = TestBed.createComponent(VistaMapa);
   fixture.detectChanges();
-  return { fixture, raiz: fixture.nativeElement as HTMLElement, repositorio };
+  return { fixture, raiz: fixture.nativeElement as HTMLElement, repositorio, geolocalizacion };
 }
 
 describe('VistaMapa', () => {
@@ -111,5 +115,32 @@ describe('VistaMapa', () => {
 
     expect(repositorio.cargar).toHaveBeenCalledTimes(2);
     expect(raiz.querySelector('app-datos-resumen')).not.toBeNull();
+  });
+
+  it('«Usar mi ubicación» la pide y lleva a Recomendación', async () => {
+    const { fixture, raiz, geolocalizacion } = crear(async () => DATASET_DE_PRUEBA);
+    await fixture.whenStable();
+    expect(geolocalizacion.getCurrentPosition).not.toHaveBeenCalled();
+
+    raiz.querySelector<HTMLButtonElement>('app-boton-ubicacion button')?.click();
+    expect(geolocalizacion.getCurrentPosition).toHaveBeenCalledOnce();
+    geolocalizacion.responder({ lat: 19.357, lng: -99.092 });
+    await new Promise((resolver) => setTimeout(resolver));
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/recomendacion');
+  });
+
+  it('si se deniega la ubicación lo explica', async () => {
+    const { fixture, raiz, geolocalizacion } = crear(async () => DATASET_DE_PRUEBA);
+    await fixture.whenStable();
+
+    raiz.querySelector<HTMLButtonElement>('app-boton-ubicacion button')?.click();
+    geolocalizacion.fallar(1);
+    await fixture.whenStable();
+
+    expect(raiz.querySelector('[role="alert"]')?.textContent).toContain(
+      'No tenemos permiso para usar tu ubicación',
+    );
   });
 });

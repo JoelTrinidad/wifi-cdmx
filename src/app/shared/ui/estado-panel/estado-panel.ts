@@ -5,6 +5,9 @@ export type TipoEstado =
   | 'error-datos'
   | 'error-mapa'
   | 'sin-eleccion'
+  | 'denegada'
+  | 'sin-ubicacion'
+  | 'sin-cercanos'
   | 'sin-favoritos'
   | 'error-favoritos'
   | 'error-guardar'
@@ -55,6 +58,9 @@ const ESTADOS: Record<TipoEstado, Estado> = {
     texto: 'Elige una alcaldía para ver los sitios más cercanos a su centro.',
     accion: 'Ver toda la ciudad',
   },
+  denegada: { rol: 'status', titulo: '', texto: '', accion: '' },
+  'sin-ubicacion': { rol: 'status', titulo: '', texto: '', accion: '' },
+  'sin-cercanos': { rol: 'status', titulo: '', texto: '', accion: '' },
   vacio: {
     rol: 'status',
     titulo: 'No hay sitios para mostrar',

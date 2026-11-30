@@ -46,4 +46,14 @@ export class FiltroStore {
       state: { enfocarBusqueda: true },
     });
   }
+
+  /** Quita la alcaldía y lleva a Mapa. */
+  quitar(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
+  /** Pide la ubicación y, si la obtiene, recomienda desde ella. */
+  usarUbicacion(): Promise<void> {
+    return Promise.resolve();
+  }
 }

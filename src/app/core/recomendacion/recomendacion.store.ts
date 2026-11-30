@@ -24,6 +24,9 @@ export class RecomendacionStore {
     return alcaldia ? (this.datos.centros()?.[alcaldia] ?? null) : null;
   });
 
+  /** Sin alcaldía elegida se mide desde la ubicación, si la hay. */
+  readonly desdeUbicacion = computed(() => false);
+
   readonly resultados = computed<Recomendacion[]>(() => {
     const origen = this.origen();
     return origen ? recomendar(origen, this.filtro.visibles(), this.datos.sitios()) : [];

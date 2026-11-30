@@ -5,6 +5,8 @@ import type { Favorito } from '../../core/favoritos/favorito.model';
 import { crearRepositorioFalso, favoritoDe } from '../../core/favoritos/favoritos.fixtures';
 import { FavoritosRepository } from '../../core/favoritos/favoritos.repository';
 import { DATASET_PARA_RECOMENDAR } from '../../core/recomendacion/recomendacion.fixtures';
+import { GEOLOCALIZACION } from '../../core/ubicacion/geolocalizacion';
+import { crearGeolocalizacionFalsa, ubicar } from '../../core/ubicacion/geolocalizacion.fixtures';
 import type { WifiDataset } from '../../core/wifi/wifi-dataset';
 import type { WifiSite } from '../../core/wifi/wifi.model';
 import { WifiRepository } from '../../core/wifi/wifi.repository';
@@ -29,11 +31,13 @@ async function crear({
   repositorio = crearRepositorioFalso(guardados),
   cargar = async () => DATASET_PARA_RECOMENDAR,
 }: Opciones = {}) {
+  const geolocalizacion = crearGeolocalizacionFalsa();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: WifiRepository, useValue: { cargar } },
       { provide: FavoritosRepository, useValue: repositorio },
+      { provide: GEOLOCALIZACION, useValue: geolocalizacion },
     ],
   });
   const router = TestBed.inject(Router);
@@ -42,7 +46,7 @@ async function crear({
   const raiz = fixture.nativeElement as HTMLElement;
   document.body.append(raiz);
   await fixture.whenStable();
-  return { fixture, raiz, router, repositorio };
+  return { fixture, raiz, router, repositorio, geolocalizacion };
 }
 
 const tarjetas = (raiz: HTMLElement) => [...raiz.querySelectorAll('li app-tarjeta-resultado')];
@@ -186,5 +190,15 @@ describe('VistaFavoritos', () => {
 
     expect(raiz.textContent).toContain('No pudimos cargar los datos');
     expect(raiz.textContent).not.toContain('ya no aparece');
+  });
+
+  it('con ubicación mide desde ella y lo dice', async () => {
+    const { fixture, raiz, geolocalizacion } = await crear();
+
+    await ubicar(geolocalizacion, { lat: 19.357, lng: -99.092 });
+    await fixture.whenStable();
+
+    expect(raiz.textContent).toContain('Distancias desde tu ubicación (en línea recta)');
+    expect(tarjetas(raiz)[0]?.textContent).toContain('50 m al norte');
   });
 });
