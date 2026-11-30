@@ -4,6 +4,10 @@ import { Title } from '@angular/platform-browser';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { DATASET_DE_PRUEBA } from './core/wifi/wifi.fixtures';
+import { WifiRepository } from './core/wifi/wifi.repository';
+import { CREAR_MAPA } from './shared/ui/mapa/motor-mapa';
+import { crearMotorFalso } from './shared/ui/mapa/motor-mapa.fixtures';
 
 @Component({ template: '<h2 tabindex="-1">Vista de prueba</h2>' })
 class VistaDePrueba {}
@@ -21,7 +25,11 @@ let router: Router;
 async function crearApp(rutas: Routes = routes): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     imports: [App],
-    providers: [provideRouter(rutas)],
+    providers: [
+      provideRouter(rutas),
+      { provide: WifiRepository, useValue: { cargar: async () => DATASET_DE_PRUEBA } },
+      { provide: CREAR_MAPA, useValue: crearMotorFalso().crear },
+    ],
   });
   fixture = TestBed.createComponent(App);
   router = TestBed.inject(Router);

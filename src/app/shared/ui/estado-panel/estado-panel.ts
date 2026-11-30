@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-export type TipoEstado = 'vacio' | 'error-datos';
+export type TipoEstado = 'vacio' | 'error-datos' | 'error-mapa';
 
 interface Estado {
   /** `alert` interrumpe al lector de pantalla; solo lo usan los errores. */
@@ -23,6 +23,7 @@ const ESTADOS: Record<TipoEstado, Estado> = {
     texto: 'Revisa tu conexión y vuelve a intentarlo.',
     accion: 'Reintentar',
   },
+  'error-mapa': { rol: 'alert', titulo: '', texto: '', accion: '' },
 };
 
 /** Mensaje de un estado sin contenido, con una acción opcional. */

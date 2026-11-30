@@ -1,15 +1,33 @@
-import { TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { DATASET_DE_PRUEBA } from './core/wifi/wifi.fixtures';
+import { WifiRepository } from './core/wifi/wifi.repository';
+import { CREAR_MAPA } from './shared/ui/mapa/motor-mapa';
+import { crearMotorFalso, type MotorFalso } from './shared/ui/mapa/motor-mapa.fixtures';
 
 const ENFOCABLES = 'a[href], button, select, input, textarea, [tabindex]:not([tabindex="-1"])';
 
+let fixture: ComponentFixture<App>;
+let motor: MotorFalso;
+
 async function crearApp(): Promise<HTMLElement> {
+  motor = crearMotorFalso();
   TestBed.configureTestingModule({
     imports: [App],
-    providers: [provideRouter([])],
+    providers: [
+      provideRouter([]),
+      { provide: WifiRepository, useValue: { cargar: async () => DATASET_DE_PRUEBA } },
+      { provide: CREAR_MAPA, useValue: motor.crear },
+    ],
+    deferBlockBehavior: DeferBlockBehavior.Manual,
   });
-  const fixture = TestBed.createComponent(App);
+  fixture = TestBed.createComponent(App);
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
@@ -50,13 +68,30 @@ describe('App (shell)', () => {
     expect(panel?.querySelector('router-outlet')).not.toBeNull();
   });
 
-  it('reserva el área del mapa fuera del panel y oculta a lectores de pantalla', async () => {
+  it('pone el área del mapa fuera del panel', async () => {
     const raiz = await crearApp();
 
     const area = raiz.querySelector('.area-mapa');
     expect(area).not.toBeNull();
     expect(area?.closest('main')).toBeNull();
-    expect(area?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('carga el mapa en diferido y mientras tanto lo anuncia', async () => {
+    const raiz = await crearApp();
+
+    const estado = raiz.querySelector('.area-mapa [role="status"]');
+    expect(estado?.textContent?.trim()).toBe('Cargando mapa…');
+    expect(raiz.querySelector('app-mapa')).toBeNull();
+  });
+
+  it('entrega al mapa un punto por cada sitio', async () => {
+    await crearApp();
+    const [bloque] = await fixture.getDeferBlocks();
+
+    await bloque?.render(DeferBlockState.Complete);
+    await fixture.whenStable();
+
+    expect(motor.mapas[0]?.mostrar.mock.calls.at(-1)?.[0].features.length).toBe(3);
   });
 
   it('incluye la barra superior y la navegación inferior', async () => {
