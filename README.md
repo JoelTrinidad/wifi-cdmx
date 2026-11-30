@@ -113,7 +113,7 @@ public/data/                 # Salida del ETL: sites.json y meta.json
 - **Estilos:** los comunes son globales. Así cada componente solo lleva lo suyo y queda
   dentro del presupuesto de estilos por componente.
 
-Dependencias de desarrollo principales:
+Dependencias principales:
 
 | Dependencia                                | Para qué                                                |
 | ------------------------------------------ | ------------------------------------------------------- |
@@ -122,6 +122,7 @@ Dependencias de desarrollo principales:
 | Prettier                                   | Formato                                                 |
 | firebase-tools                             | Despliegue en Firebase Hosting                          |
 | read-excel-file                            | Lectura del XLSX oficial en el ETL                      |
+| maplibre-gl                                | Mapa vectorial con agrupación de puntos                 |
 | @types/node                                | Tipos de Node para `tools/`                             |
 
 ## Modelo de datos
