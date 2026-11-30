@@ -27,11 +27,11 @@ Lo que hace la app:
 - Un sitio agrupa los puntos de acceso que comparten la misma coordenada.
 - La recomendación usa solo cercanía y densidad. Los datos no miden velocidad ni
   disponibilidad.
-- La ubicación es opcional. Sin ella, las distancias se miden desde el centro de la
-  alcaldía elegida.
+- La ubicación es opcional y se pide solo al pulsar «Usar mi ubicación». Con una
+  alcaldía elegida, las distancias se miden desde su centro.
 
-**Cómo se puntúa:** desde el centro de la alcaldía se consideran los sitios a menos de
-1 km. Cada uno recibe `100 × (0.6 × cercanía + 0.4 × densidad)`:
+**Cómo se puntúa:** desde tu ubicación o el centro de la alcaldía se consideran los
+sitios a menos de 1 km. Cada uno recibe `100 × (0.6 × cercanía + 0.4 × densidad)`:
 
 - **Cercanía:** `1 − distancia / 1 km`.
 - **Densidad:** `ln(1 + puntos a 250 m) / ln(1 + máximo entre los candidatos)`.
@@ -125,8 +125,8 @@ src/
 │   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
 │   │                        # área del mapa y navegación inferior
 │   ├── app.routes.ts        # Rutas con carga diferida
-│   ├── core/                # Datos y estado: wifi/, filtro/, recomendacion/, vista/,
-│   │                        # favoritos/ y firebase/
+│   ├── core/                # Datos y estado: wifi/, filtro/, ubicacion/, recomendacion/,
+│   │                        # vista/, favoritos/ y firebase/
 │   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
 │   └── shared/ui/           # Presentación: barra, navegación, estados, resumen y mapa
 ├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
@@ -232,17 +232,22 @@ permiten reconocer un favorito cuyo sitio ya no esté en los datos.
 - **`FiltroStore`:** la alcaldía elegida vive en la URL (`?alcaldia=iztapalapa`), así que
   atrás, recargar y compartir el enlace la conservan, y se mantiene al cambiar de sección.
   El mapa recibe solo los sitios filtrados y se encuadra en ellos. Elegir una alcaldía
-  lleva a Recomendación; quitarla, a Mapa.
-- **`RecomendacionStore`:** calcula la lista con funciones puras
+  lleva a Recomendación; quitarla, a Mapa, salvo que «Todas las alcaldías» se elija con
+  ubicación: entonces se recomienda desde ella en toda la ciudad.
+- **`UbicacionStore`:** pide la ubicación al navegador solo cuando la persona lo decide y
+  la guarda en memoria. Distingue buscando, permiso denegado y no disponible, y valida la
+  coordenada recibida. Elegir una alcaldía abandona una petición en curso.
+- **`RecomendacionStore`:** decide el origen (el centro de la alcaldía elegida o, sin
+  ella, la ubicación), calcula la lista con funciones puras
   ([`score.ts`](src/app/core/recomendacion/score.ts)) y guarda la página y el sitio
-  seleccionado, que se reinician al cambiar de alcaldía.
+  seleccionado, que se reinician al cambiar de origen.
 - **`FavoritosRepository`:** abre la sesión anónima la primera vez que se necesita,
   valida cada documento y descarta los que no cumplen el contrato.
 - **`FavoritosStore`:** carga los favoritos cuando una vista los pide. Un cambio se ve de
   inmediato; si la escritura falla, se revierte y queda disponible para reintentar. Las
   escrituras de un mismo sitio van en orden.
 - **`ListaFavoritosStore`:** cruza cada favorito con los datos del mapa, lo numera,
-  calcula su distancia si hay una alcaldía elegida y guarda el seleccionado. Un favorito
+  calcula su distancia si hay un origen y guarda el seleccionado. Un favorito
   cuyo sitio ya no está en los datos no lleva número ni marcador.
 - **`VistaStore`:** la sección activa y, en móvil, si se ve el mapa o la lista. Ocultar el
   mapa es solo CSS: no se destruye.
@@ -261,8 +266,9 @@ avisa qué marcador se pulsó.
 - El mapa base es de [OpenFreeMap](https://openfreemap.org), con datos de OpenStreetMap.
   La atribución queda visible sobre el mapa.
 - En Recomendación, los puntos se cambian por marcadores numerados que corresponden a las
-  tarjetas de la página, con un rombo en el centro de la alcaldía. Elegir en la lista
-  centra el mapa; elegir en el mapa resalta la tarjeta.
+  tarjetas de la página, con el origen: un rombo en el centro de la alcaldía o un círculo
+  en tu ubicación. Elegir en la lista centra el mapa; elegir en el mapa resalta la
+  tarjeta.
 - En Favoritos se señalan igual los sitios guardados. Sin favoritos se muestran los
   puntos de la ciudad.
 
@@ -288,6 +294,9 @@ avisa qué marcador se pulsó.
   guardar se exigen exactamente los campos `siteId`, `alcaldia`, `lat`, `lng` y
   `createdAt`: id igual al del documento, alcaldía conocida, coordenadas en rango y fecha
   puesta por el servidor. Todo lo demás queda denegado.
+- **Ubicación:** solo se pide al pulsar el botón. Vive en memoria: no va en la URL, no
+  se guarda en el navegador ni se envía a Firestore. Al centrar el mapa, el proveedor del
+  mapa base recibe las peticiones de la zona que se ve.
 - **Credenciales:** la configuración web de Firebase identifica al proyecto y llega al
   navegador de cualquiera; no da permisos. El acceso lo limitan las reglas. El repo no
   contiene credenciales de servidor.
@@ -310,6 +319,9 @@ Meta: WCAG 2.2 AA.
 - **Recomendación sin mapa:** la lista numerada permite elegir, comparar y paginar con
   teclado. Los cambios de resultados se anuncian y al cambiar de página el foco va al
   encabezado de la lista.
+- **Ubicación:** mientras se busca, el botón sigue enfocable con `aria-disabled` y el
+  estado se anuncia. Si falla, un aviso explica qué hacer y todo funciona eligiendo una
+  alcaldía.
 - **Favoritos:** la estrella es un botón con `aria-pressed` cuyo nombre incluye el sitio
   y su número; además del color, cambia de contorno a rellena. Cada cambio se anuncia.
   Mientras no se puede usar sigue enfocable, con `aria-disabled` y el motivo.

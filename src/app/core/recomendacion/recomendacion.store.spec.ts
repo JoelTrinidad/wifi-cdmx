@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { GEOLOCALIZACION } from '../ubicacion/geolocalizacion';
+import { crearGeolocalizacionFalsa, ubicar } from '../ubicacion/geolocalizacion.fixtures';
 import { WifiRepository } from '../wifi/wifi.repository';
 import { DATASET_PARA_RECOMENDAR } from './recomendacion.fixtures';
 import { RecomendacionStore } from './recomendacion.store';
@@ -8,11 +10,15 @@ import { RecomendacionStore } from './recomendacion.store';
 @Component({ template: '' })
 class Vacia {}
 
+const AQUI = { lat: 19.357, lng: -99.092 };
+
 async function crear(url: string) {
+  const geolocalizacion = crearGeolocalizacionFalsa();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: '**', component: Vacia }]),
       { provide: WifiRepository, useValue: { cargar: async () => DATASET_PARA_RECOMENDAR } },
+      { provide: GEOLOCALIZACION, useValue: geolocalizacion },
     ],
   });
   const router = TestBed.inject(Router);
@@ -22,7 +28,7 @@ async function crear(url: string) {
     await new Promise((resolver) => setTimeout(resolver));
   };
   await navegar(url);
-  return { store, navegar };
+  return { store, navegar, geolocalizacion };
 }
 
 describe('RecomendacionStore', () => {
@@ -75,6 +81,35 @@ describe('RecomendacionStore', () => {
     store.irA(2);
 
     await navegar('/recomendacion?alcaldia=coyoacan');
+
+    expect(store.pagina()).toBe(1);
+  });
+
+  it('sin alcaldía mide desde la ubicación y busca en toda la ciudad', async () => {
+    const { store, geolocalizacion } = await crear('/recomendacion');
+
+    await ubicar(geolocalizacion, AQUI);
+
+    expect(store.desdeUbicacion()).toBe(true);
+    expect(store.origen()).toEqual(AQUI);
+    expect(store.resultados().length).toBe(12);
+  });
+
+  it('con una alcaldía elegida mide desde su centro, haya o no ubicación', async () => {
+    const { store, geolocalizacion } = await crear('/recomendacion?alcaldia=iztapalapa');
+
+    await ubicar(geolocalizacion, { lat: 19.36, lng: -99.09 });
+
+    expect(store.desdeUbicacion()).toBe(false);
+    expect(store.origen()).toEqual({ lat: 19.357, lng: -99.092 });
+  });
+
+  it('vuelve a la primera página con una ubicación nueva', async () => {
+    const { store, geolocalizacion } = await crear('/recomendacion');
+    await ubicar(geolocalizacion, AQUI);
+    store.irA(2);
+
+    await ubicar(geolocalizacion, { lat: 19.3571, lng: -99.092 });
 
     expect(store.pagina()).toBe(1);
   });

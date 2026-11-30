@@ -23,8 +23,11 @@ export class ListaFavoritosStore {
   private readonly favoritos = inject(FavoritosStore);
   private readonly datos = inject(WifiStore);
 
+  private readonly recomendacion = inject(RecomendacionStore);
+
   /** El mismo desde el que mide la recomendación. */
-  readonly origen = inject(RecomendacionStore).origen;
+  readonly origen = this.recomendacion.origen;
+  readonly desdeUbicacion = this.recomendacion.desdeUbicacion;
 
   private readonly sitios = computed(
     () => new Map(this.datos.sitios().map((sitio) => [sitio.id, sitio])),

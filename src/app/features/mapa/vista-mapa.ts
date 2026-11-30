@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { alLlegarDesdeLaBusqueda } from '../../core/filtro/enfocar-busqueda';
 import { FiltroStore } from '../../core/filtro/filtro.store';
+import { UbicacionStore } from '../../core/ubicacion/ubicacion.store';
 import { ALCALDIA_NAMES } from '../../core/wifi/wifi.model';
 import { WifiStore } from '../../core/wifi/wifi.store';
+import { BotonUbicacion } from '../../shared/ui/boton-ubicacion/boton-ubicacion';
 import { DatosResumen } from '../../shared/ui/datos-resumen/datos-resumen';
 import { EsqueletoLista } from '../../shared/ui/esqueleto-lista/esqueleto-lista';
 import { EstadoPanel } from '../../shared/ui/estado-panel/estado-panel';
@@ -14,7 +16,7 @@ import { SelectorAlcaldia } from '../../shared/ui/selector-alcaldia/selector-alc
  */
 @Component({
   selector: 'app-vista-mapa',
-  imports: [DatosResumen, EsqueletoLista, EstadoPanel, SelectorAlcaldia],
+  imports: [BotonUbicacion, DatosResumen, EsqueletoLista, EstadoPanel, SelectorAlcaldia],
   templateUrl: './vista-mapa.html',
   styleUrl: './vista-mapa.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,7 +24,9 @@ import { SelectorAlcaldia } from '../../shared/ui/selector-alcaldia/selector-alc
 export class VistaMapa {
   protected readonly datos = inject(WifiStore);
   protected readonly filtro = inject(FiltroStore);
+  protected readonly ubicacion = inject(UbicacionStore);
   private readonly selector = viewChild(SelectorAlcaldia);
+  private readonly boton = viewChild(BotonUbicacion);
 
   protected readonly totalFiltrado = computed(() => {
     const total = this.filtro.visibles().length;
@@ -32,11 +36,14 @@ export class VistaMapa {
   });
 
   constructor() {
-    alLlegarDesdeLaBusqueda(() => this.selector()?.enfocar());
+    alLlegarDesdeLaBusqueda((control) => {
+      if (control === 'ubicacion') this.boton()?.enfocar();
+      else this.selector()?.enfocar();
+    });
   }
 
   protected verTodaLaCiudad(): void {
-    void this.filtro.elegir(null);
+    void this.filtro.quitar();
     // El botón desaparece al quitar el filtro; sin esto el foco se perdería.
     this.selector()?.enfocar();
   }

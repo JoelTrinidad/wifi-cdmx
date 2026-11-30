@@ -17,6 +17,11 @@
       pista="Al elegir verás los sitios recomendados."
       (cambio)="filtro.elegir($event)"
     />
+    <app-boton-ubicacion
+      [estado]="ubicacion.estado()"
+      [disponible]="ubicacion.disponible"
+      (usar)="filtro.usarUbicacion()"
+    />
     <p class="filtro-total secundario" role="status">{{ totalFiltrado() }}</p>
     @if (filtro.alcaldia()) {
       <button type="button" class="filtro-quitar boton" (click)="verTodaLaCiudad()">

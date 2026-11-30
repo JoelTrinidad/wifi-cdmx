@@ -12,9 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Limites, PuntosGeoJson } from '../../../core/wifi/geojson';
-import type { Coordinates } from '../../../core/wifi/wifi.model';
 import { EstadoPanel } from '../estado-panel/estado-panel';
-import { CREAR_MAPA, type MapaActivo, type Marcador } from './motor-mapa';
+import { CREAR_MAPA, type MapaActivo, type Marcador, type Origen } from './motor-mapa';
 
 /**
  * Mapa con los puntos agrupados o con los resultados numerados. Se crea una sola vez y
@@ -31,7 +30,7 @@ export class Mapa {
   readonly puntos = input.required<PuntosGeoJson>();
   readonly limites = input.required<Limites | null>();
   readonly marcadores = input<Marcador[]>([]);
-  readonly origen = input<Coordinates | null>(null);
+  readonly origen = input<Origen | null>(null);
   readonly seleccion = input<string | null>(null);
   readonly seleccionar = output<string>();
 

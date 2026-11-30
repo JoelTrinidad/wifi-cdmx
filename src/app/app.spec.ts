@@ -12,6 +12,8 @@ import { FavoritosStore } from './core/favoritos/favoritos.store';
 import { ListaFavoritosStore } from './core/favoritos/lista-favoritos.store';
 import { DATASET_PARA_RECOMENDAR } from './core/recomendacion/recomendacion.fixtures';
 import { RecomendacionStore } from './core/recomendacion/recomendacion.store';
+import { GEOLOCALIZACION } from './core/ubicacion/geolocalizacion';
+import { crearGeolocalizacionFalsa, ubicar } from './core/ubicacion/geolocalizacion.fixtures';
 import { VistaStore } from './core/vista/vista.store';
 import { DATASET_DE_PRUEBA } from './core/wifi/wifi.fixtures';
 import type { WifiDataset } from './core/wifi/wifi-dataset';
@@ -23,12 +25,14 @@ const ENFOCABLES = 'a[href], button, select, input, textarea, [tabindex]:not([ta
 
 let fixture: ComponentFixture<App>;
 let motor: MotorFalso;
+let geolocalizacion: ReturnType<typeof crearGeolocalizacionFalsa>;
 
 async function crearApp(
   dataset: WifiDataset = DATASET_DE_PRUEBA,
   favoritos = crearRepositorioFalso(),
 ): Promise<HTMLElement> {
   motor = crearMotorFalso();
+  geolocalizacion = crearGeolocalizacionFalsa();
   TestBed.configureTestingModule({
     imports: [App],
     providers: [
@@ -36,6 +40,7 @@ async function crearApp(
       { provide: WifiRepository, useValue: { cargar: async () => dataset } },
       { provide: CREAR_MAPA, useValue: motor.crear },
       { provide: FavoritosRepository, useValue: favoritos },
+      { provide: GEOLOCALIZACION, useValue: geolocalizacion },
     ],
     deferBlockBehavior: DeferBlockBehavior.Manual,
   });
@@ -151,6 +156,18 @@ describe('App (shell)', () => {
     expect(marcadores?.map((m) => m.numero)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(origen).toEqual(DATASET_PARA_RECOMENDAR.centers.iztapalapa);
     expect(seleccion).toBeNull();
+  });
+
+  it('con ubicación, el origen del mapa se distingue del centro de una alcaldía', async () => {
+    const { senales } = await crearAppEn('/recomendacion');
+    const aqui = { lat: 19.357, lng: -99.092 };
+
+    await ubicar(geolocalizacion, aqui);
+    await fixture.whenStable();
+
+    const [marcadores, origen] = senales() ?? [];
+    expect(marcadores?.length).toBe(10);
+    expect(origen).toEqual({ ...aqui, esUbicacion: true });
   });
 
   it('encuadra la página de resultados y cambia los marcadores al paginar', async () => {

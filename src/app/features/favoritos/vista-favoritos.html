@@ -14,7 +14,11 @@
   <p class="nota secundario">Tus favoritos se guardan en este navegador.</p>
   @if (lista.origen()) {
     <p class="origen secundario">
-      Distancias desde el centro de la alcaldía · {{ nombreAlcaldia() }} (en línea recta)
+      @if (lista.desdeUbicacion()) {
+        Distancias desde tu ubicación (en línea recta)
+      } @else {
+        Distancias desde el centro de la alcaldía · {{ nombreAlcaldia() }} (en línea recta)
+      }
     </p>
   }
 

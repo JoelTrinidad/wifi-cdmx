@@ -1,5 +1,6 @@
 import { computed, inject, linkedSignal, Service } from '@angular/core';
 import { FiltroStore } from '../filtro/filtro.store';
+import { UbicacionStore } from '../ubicacion/ubicacion.store';
 import type { Coordinates } from '../wifi/wifi.model';
 import { WifiStore } from '../wifi/wifi.store';
 import type { Recomendacion } from './recomendacion.model';
@@ -12,16 +13,26 @@ export interface ResultadoNumerado extends Recomendacion {
   numero: number;
 }
 
-/** Recomendación para la alcaldía elegida, con su página y su sitio seleccionado. */
+/**
+ * Recomendación desde el centro de la alcaldía elegida o, sin ella, desde la ubicación,
+ * con su página y su sitio seleccionado.
+ */
 @Service()
 export class RecomendacionStore {
   private readonly datos = inject(WifiStore);
   private readonly filtro = inject(FiltroStore);
+  private readonly ubicacion = inject(UbicacionStore);
 
-  /** Centro de la alcaldía elegida, desde donde se miden las distancias. */
+  /** Sin alcaldía elegida se mide desde la ubicación, si la hay. */
+  readonly desdeUbicacion = computed(
+    () => !this.filtro.alcaldia() && this.ubicacion.posicion() !== null,
+  );
+
+  /** Desde donde se miden las distancias: la ubicación o el centro de la alcaldía. */
   readonly origen = computed<Coordinates | null>(() => {
     const alcaldia = this.filtro.alcaldia();
-    return alcaldia ? (this.datos.centros()?.[alcaldia] ?? null) : null;
+    if (!alcaldia) return this.ubicacion.posicion();
+    return this.datos.centros()?.[alcaldia] ?? null;
   });
 
   readonly resultados = computed<Recomendacion[]>(() => {
@@ -32,7 +43,7 @@ export class RecomendacionStore {
   readonly paginas = computed(() => Math.max(1, Math.ceil(this.resultados().length / POR_PAGINA)));
 
   readonly pagina = linkedSignal({
-    source: this.filtro.alcaldia,
+    source: this.origen,
     computation: () => 1,
   });
 
@@ -43,9 +54,9 @@ export class RecomendacionStore {
       .map((resultado, i) => ({ ...resultado, numero: inicio + i + 1 }));
   });
 
-  /** Id del sitio elegido; se olvida al cambiar de alcaldía o de página. */
-  readonly seleccion = linkedSignal<string, string | null>({
-    source: () => `${this.filtro.alcaldia()}/${this.pagina()}`,
+  /** Id del sitio elegido; se olvida al cambiar de origen o de página. */
+  readonly seleccion = linkedSignal<unknown, string | null>({
+    source: () => [this.origen(), this.pagina()],
     computation: () => null,
   });
 

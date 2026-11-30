@@ -13,9 +13,11 @@ import { FavoritosStore, type CambioFallido } from '../../core/favoritos/favorit
 import { alLlegarDesdeLaBusqueda } from '../../core/filtro/enfocar-busqueda';
 import { FiltroStore } from '../../core/filtro/filtro.store';
 import { RecomendacionStore } from '../../core/recomendacion/recomendacion.store';
+import { UbicacionStore } from '../../core/ubicacion/ubicacion.store';
 import { VistaStore } from '../../core/vista/vista.store';
 import { ALCALDIA_NAMES } from '../../core/wifi/wifi.model';
 import { WifiStore } from '../../core/wifi/wifi.store';
+import { BotonUbicacion } from '../../shared/ui/boton-ubicacion/boton-ubicacion';
 import { ConmutadorVista } from '../../shared/ui/conmutador-vista/conmutador-vista';
 import { EsqueletoLista } from '../../shared/ui/esqueleto-lista/esqueleto-lista';
 import { EstadoPanel } from '../../shared/ui/estado-panel/estado-panel';
@@ -24,10 +26,11 @@ import { SelectorAlcaldia } from '../../shared/ui/selector-alcaldia/selector-alc
 import { enfocarEstrella } from '../../shared/ui/tarjeta-resultado/enfocar-estrella';
 import { TarjetaResultado } from '../../shared/ui/tarjeta-resultado/tarjeta-resultado';
 
-/** Sitios ordenados por puntuación desde el centro de la alcaldía elegida. */
+/** Sitios ordenados por puntuación desde la ubicación o desde el centro de una alcaldía. */
 @Component({
   selector: 'app-vista-recomendacion',
   imports: [
+    BotonUbicacion,
     ConmutadorVista,
     EsqueletoLista,
     EstadoPanel,
@@ -45,10 +48,12 @@ export class VistaRecomendacion {
   protected readonly favoritos = inject(FavoritosStore);
   protected readonly filtro = inject(FiltroStore);
   protected readonly recomendacion = inject(RecomendacionStore);
+  protected readonly ubicacion = inject(UbicacionStore);
   protected readonly vista = inject(VistaStore);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly selector = viewChild(SelectorAlcaldia);
+  private readonly boton = viewChild(BotonUbicacion);
   private readonly encabezado = viewChild<ElementRef<HTMLElement>>('encabezado');
 
   protected readonly nombreAlcaldia = computed(() => {
@@ -68,12 +73,18 @@ export class VistaRecomendacion {
     const pagina = `Página ${this.recomendacion.pagina()} de ${this.recomendacion.paginas()}`;
     if (this.recomendacion.pagina() > 1) return pagina;
     const sitios = total === 1 ? 'sitio' : 'sitios';
-    return `${total} ${sitios} en ${this.nombreAlcaldia()}, ordenados por puntuación. ${pagina}.`;
+    const lugar = this.recomendacion.desdeUbicacion()
+      ? 'cerca de tu ubicación'
+      : `en ${this.nombreAlcaldia()}`;
+    return `${total} ${sitios} ${lugar}, ordenados por puntuación. ${pagina}.`;
   });
 
   constructor() {
     this.favoritos.cargar();
-    alLlegarDesdeLaBusqueda(() => this.selector()?.enfocar());
+    alLlegarDesdeLaBusqueda((control) => {
+      if (control === 'ubicacion') this.boton()?.enfocar();
+      else this.selector()?.enfocar();
+    });
 
     // Un sitio elegido en el mapa puede estar fuera de la parte visible de la lista. En
     // «Ver mapa» solo queda su tarjeta, y lo que no debe perderse es el conmutador.
@@ -117,6 +128,6 @@ export class VistaRecomendacion {
   }
 
   protected verTodaLaCiudad(): void {
-    void this.filtro.elegir(null);
+    void this.filtro.quitar();
   }
 }

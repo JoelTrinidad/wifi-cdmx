@@ -1,0 +1,19 @@
+<button
+  #boton
+  type="button"
+  class="boton"
+  [attr.aria-disabled]="buscando() ? true : null"
+  (click)="pulsar()"
+>
+  {{ buscando() ? 'Buscando tu ubicación…' : 'Usar mi ubicación' }}
+</button>
+
+<p class="sr-only" role="status">{{ buscando() ? 'Buscando tu ubicación…' : '' }}</p>
+
+@if (error(); as tipo) {
+  <app-estado-panel
+    [tipo]="tipo"
+    [conAccion]="tipo === 'sin-ubicacion' && disponible()"
+    (accion)="reintentar()"
+  />
+}

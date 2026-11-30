@@ -124,11 +124,27 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
   comprobó las versiones nuevas y los tipos del adaptador de Firebase. Las reglas se
   probaron en el emulador local y la CI las corre en un trabajo aparte. A mano, con el
   proyecto real: guardar, recargar, quitar y el aviso sin conexión.
-- **Desviaciones de DISENO aceptadas:** no hay «Usar mi ubicación»; en móvil, la tarjeta
-  elegida queda arriba del mapa; el selector no se contrae en «Cambiar»; selector y
+- **Desviaciones de DISENO aceptadas:** en móvil, la tarjeta elegida queda arriba del
+  mapa; el selector no se contrae en «Cambiar»; selector y
   paginador no son fijos; si los favoritos no cargan, la estrella se desactiva y dice por
   qué.
 - **Riesgos:** borrar los datos del navegador borra los favoritos, y la vista lo avisa.
   La configuración web de Firebase es pública; el acceso lo limitan las reglas. Sin App
   Check, cualquiera puede crear sesiones anónimas: las reglas limitan dueño y forma, no
   cantidad.
+
+## Ubicación
+
+- **En qué apoyó la IA:** Claude generó las pruebas, el código y los cambios del README y
+  de DISENO, como paquete de dos pasos con TDD.
+- **Qué propuso la IA:** pedirla solo al pulsar el botón y guardarla solo en memoria; con
+  alcaldía elegida manda su centro, y «Usar mi ubicación» quita la alcaldía, para no
+  combinar ambas y dejar la lista vacía.
+- **Cómo se verificó:** TDD en el store, el botón y las vistas con un navegador falso. La
+  IA revisó la interfaz a 1280, 360 y 320 px con ubicación simulada. A mano: permiso
+  concedido y denegado.
+- **Qué corrigió la IA al verificar:**
+  - El círculo de «Tu ubicación» salía como rombo por un estilo mal compilado.
+  - En móvil, el aviso de ubicación quedaba fuera de la vista.
+- **Riesgo:** la precisión depende del dispositivo. Lejos de la ciudad no hay sitios en
+  el radio y la app propone elegir una alcaldía.
