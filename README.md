@@ -53,6 +53,27 @@ npm run build # compilación de producción en dist/wifi-cdmx/browser
 lint, pruebas y build en cada pull request a `main` y en cada push a `main`, con la
 versión de Node de `.nvmrc`.
 
+**Despliegue en Firebase Hosting** (proyecto `wifi-cdmx-a50b8`):
+
+```bash
+npx firebase login                     # una sola vez
+npm run build
+npx firebase deploy --only hosting
+```
+
+Para probar la configuración de Hosting en local, sin desplegar:
+`npx firebase emulators:start --only hosting`.
+
+`firebase.json` sirve `dist/wifi-cdmx/browser` como SPA: cualquier ruta sin archivo
+devuelve `index.html`, así que recargar en `/recomendacion` funciona. La caché queda así:
+
+| Recurso                                       | Cache-Control                         |
+| --------------------------------------------- | ------------------------------------- |
+| `index.html` y rutas de la app                | `no-cache`                            |
+| JS y CSS con hash en el nombre                | `public, max-age=31536000, immutable` |
+| `/img/**`                                     | `public, max-age=604800`              |
+| Archivos sin hash (por ejemplo `favicon.ico`) | Valor por defecto de Hosting          |
+
 ## Arquitectura y dependencias
 
 La base es Angular 22 con componentes standalone, sin zone.js y con signals, en
