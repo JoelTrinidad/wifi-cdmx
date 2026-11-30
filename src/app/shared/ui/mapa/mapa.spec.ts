@@ -126,6 +126,19 @@ describe('Mapa', () => {
     expect(raiz.querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('al reintentar deja el foco en el mapa, porque el aviso desaparece', async () => {
+    const { fixture, motor, raiz } = await crear();
+    document.body.append(raiz);
+    motor.crear.mock.calls[0]?.[0].alFallar();
+    await fixture.whenStable();
+
+    raiz.querySelector<HTMLButtonElement>('app-estado-panel button')?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(raiz.querySelector('[role="region"]'));
+    raiz.remove();
+  });
+
   it('muestra el aviso si el mapa no se puede crear', async () => {
     const { raiz } = await crear(crearMotorFalso({ rechaza: true }));
 

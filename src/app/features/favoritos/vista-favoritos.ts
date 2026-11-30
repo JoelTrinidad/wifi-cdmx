@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   Injector,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { FavoritosStore, type CambioFallido } from '../../core/favoritos/favoritos.store';
@@ -42,6 +43,7 @@ export class VistaFavoritos {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
 
   protected readonly nombreAlcaldia = computed(() => {
     const alcaldia = this.filtro.alcaldia();
@@ -87,6 +89,18 @@ export class VistaFavoritos {
       },
       { injector: this.injector },
     );
+  }
+
+  // El aviso de una carga fallida desaparece con su botón enfocado: el foco pasa al
+  // encabezado.
+  protected reintentarFavoritos(): void {
+    this.favoritos.reintentarCarga();
+    this.titulo().nativeElement.focus();
+  }
+
+  protected reintentarDatos(): void {
+    this.datos.reintentar();
+    this.titulo().nativeElement.focus();
   }
 
   protected reintentar(fallo: CambioFallido): void {

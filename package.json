@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
+    "format:check": "prettier --check .",
     "etl:profile": "node tools/etl/profile.ts",
     "typecheck:tools": "tsc -p tools/tsconfig.json",
     "test:tools": "vitest run --dir tools",

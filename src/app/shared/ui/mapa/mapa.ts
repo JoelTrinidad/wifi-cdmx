@@ -53,6 +53,8 @@ export class Mapa {
   }
 
   protected reintentar(): void {
+    // El aviso desaparece con su botón enfocado.
+    this.lienzo().nativeElement.focus();
     this.cerrar();
     this.fallo.set(false);
     void this.iniciar();

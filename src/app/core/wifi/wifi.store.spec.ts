@@ -68,6 +68,20 @@ describe('WifiStore', () => {
     expect(store.estado()).toBe('listo');
   });
 
+  it('mientras reintenta indica que está cargando', async () => {
+    let intentos = 0;
+    const { store } = crear(() =>
+      ++intentos === 1 ? Promise.reject(new Error('sin red')) : new Promise(() => undefined),
+    );
+    await asentar();
+
+    store.reintentar();
+    // Sin `asentar()`: la segunda carga nunca termina.
+    TestBed.tick();
+
+    expect(store.estado()).toBe('cargando');
+  });
+
   it('cuenta sitios y puntos de acceso por alcaldía, en orden alfabético', async () => {
     // Va al final de los datos y debe quedar primero: el acento de «Álvaro» no altera el orden.
     const alvaroObregon: WifiSite = {

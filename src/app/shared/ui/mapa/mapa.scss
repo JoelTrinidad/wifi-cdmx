@@ -9,6 +9,12 @@
   height: 100%;
   // El texto global es blanco; sobre el mapa claro no se leería.
   color: var(--barra-texto);
+
+  // Hacia dentro, porque el área del mapa recorta lo que sobresale.
+  &:focus-visible {
+    outline: 3px solid var(--foco-claro);
+    outline-offset: -3px;
+  }
 }
 
 .aviso {

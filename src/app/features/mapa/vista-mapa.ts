@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { alLlegarDesdeLaBusqueda } from '../../core/filtro/enfocar-busqueda';
 import { FiltroStore } from '../../core/filtro/filtro.store';
 import { UbicacionStore } from '../../core/ubicacion/ubicacion.store';
@@ -27,6 +34,7 @@ export class VistaMapa {
   protected readonly ubicacion = inject(UbicacionStore);
   private readonly selector = viewChild(SelectorAlcaldia);
   private readonly boton = viewChild(BotonUbicacion);
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
 
   protected readonly totalFiltrado = computed(() => {
     const total = this.filtro.visibles().length;
@@ -40,6 +48,12 @@ export class VistaMapa {
       if (control === 'ubicacion') this.boton()?.enfocar();
       else this.selector()?.enfocar();
     });
+  }
+
+  protected reintentar(): void {
+    this.datos.reintentar();
+    // El aviso desaparece con su botón enfocado.
+    this.titulo().nativeElement.focus();
   }
 
   protected verTodaLaCiudad(): void {

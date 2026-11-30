@@ -135,6 +135,31 @@ describe('VistaRecomendacion', () => {
     );
   });
 
+  it('al reintentar la carga deja el foco en el encabezado', async () => {
+    let intentos = 0;
+    const { fixture, raiz } = await crear(undefined, async () => {
+      if (++intentos === 1) throw new Error('sin red');
+      return DATASET_PARA_RECOMENDAR;
+    });
+
+    raiz.querySelector<HTMLButtonElement>('app-estado-panel button')?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(raiz.querySelector('h2'));
+  });
+
+  it('al reintentar los favoritos deja el foco en el encabezado de la lista', async () => {
+    const favoritos = crearRepositorioFalso();
+    favoritos.listar.mockRejectedValueOnce(new Error('sin red'));
+    const { fixture, raiz } = await crear(undefined, undefined, favoritos);
+
+    raiz.querySelector<HTMLButtonElement>('app-estado-panel button')?.click();
+    await fixture.whenStable();
+
+    expect(raiz.querySelector('app-estado-panel')).toBeNull();
+    expect(document.activeElement?.textContent?.trim()).toBe('Sitios recomendados');
+  });
+
   it('en móvil permite pasar de la lista al mapa', async () => {
     const { fixture, raiz } = await crear();
     expect(raiz.classList).not.toContain('ver-mapa');

@@ -24,7 +24,8 @@ export class FavoritosStore {
   });
 
   readonly estado = computed<EstadoFavoritos>(() => {
-    if (this.datos.error()) return 'error';
+    // Al reintentar, el error anterior sigue presente hasta que la carga termina.
+    if (this.datos.error() && !this.datos.isLoading()) return 'error';
     if (!this.datos.hasValue()) return 'cargando';
     return this.datos.value().length === 0 ? 'vacio' : 'listo';
   });
