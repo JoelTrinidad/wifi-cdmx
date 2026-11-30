@@ -78,6 +78,12 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  // El relleno deja ver el foco, que overflow recortaría, y separa el contenido de la
+  // barra. Barra delgada como la de la maqueta.
+  padding: var(--espacio-2);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borde-control) transparent;
 
   @media #{$movil} {
     flex: 0 1 auto;
@@ -92,9 +98,10 @@
   border-radius: var(--radio-tarjeta);
   background: var(--mapa-fondo);
 
-  // En móvil el mapa ocupa la altura que deja el panel.
+  // En móvil el mapa ocupa la altura que deja el panel, sin bajar de un mínimo útil;
+  // si no caben ambos, se desplaza el panel.
   @media #{$movil} {
-    flex: 1 1 10rem;
+    flex: 1 0 min(13rem, 35dvh);
   }
 }
 
@@ -106,6 +113,8 @@
 
 .area-mapa__aviso {
   align-self: start;
+  max-height: 100%;
+  overflow-y: auto;
   background: var(--vidrio-solido);
 }
 

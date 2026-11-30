@@ -94,7 +94,7 @@ export const crearMapaLibre: CrearMapa = async ({ contenedor, alFallar }) => {
       type: 'geojson',
       data: puntos,
       cluster: true,
-      clusterRadius: 50,
+      clusterRadius: 60,
       clusterMaxZoom: 15,
     });
     mapa.addLayer({

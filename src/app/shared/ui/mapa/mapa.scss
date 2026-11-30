@@ -15,6 +15,9 @@
   position: absolute;
   inset: var(--espacio-3) var(--espacio-3) auto;
   z-index: 2;
+  // En un mapa bajo el aviso se desplaza; sin esto «Reintentar mapa» queda cortado.
+  max-height: calc(100% - 2 * var(--espacio-3));
+  overflow-y: auto;
   border-radius: var(--radio-tarjeta);
   background: var(--vidrio-solido);
 }
@@ -29,6 +32,11 @@
 
   .maplibregl-popup-close-button {
     font-size: 1.5rem;
+  }
+
+  // Tres créditos en un mapa angosto: con la letra auxiliar siguen visibles y tapan menos.
+  .maplibregl-ctrl-attrib {
+    font: var(--text-nota);
   }
 
   .maplibregl-popup-content {
