@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { EstadoPanel, type TipoEstado } from './estado-panel';
+
+async function crear(tipo: TipoEstado, conAccion = true) {
+  const fixture = TestBed.createComponent(EstadoPanel);
+  fixture.componentRef.setInput('tipo', tipo);
+  fixture.componentRef.setInput('conAccion', conAccion);
+  await fixture.whenStable();
+  return { fixture, raiz: fixture.nativeElement as HTMLElement };
+}
+
+describe('EstadoPanel', () => {
+  it.each([
+    [
+      'vacio',
+      'status',
+      'No hay sitios para mostrar',
+      'Prueba con otra alcaldía o consulta toda la ciudad.',
+      'Ver toda la ciudad',
+    ],
+    [
+      'error-datos',
+      'alert',
+      'No pudimos cargar los datos',
+      'Revisa tu conexión y vuelve a intentarlo.',
+      'Reintentar',
+    ],
+  ] as const)('muestra el estado %s con su rol y sus textos', async (tipo, rol, ...textos) => {
+    const { raiz } = await crear(tipo);
+    const [titulo, texto, accion] = textos;
+
+    const caja = raiz.querySelector(`[role="${rol}"]`);
+    expect(caja?.querySelector('h3')?.textContent?.trim()).toBe(titulo);
+    expect(caja?.querySelector('p')?.textContent?.trim()).toBe(texto);
+    expect(caja?.querySelector('button')?.textContent?.trim()).toBe(accion);
+  });
+
+  it('emite la acción al pulsar el botón', async () => {
+    const { fixture, raiz } = await crear('error-datos');
+    const accion = vi.fn();
+    fixture.componentInstance.accion.subscribe(accion);
+
+    raiz.querySelector('button')?.click();
+
+    expect(accion).toHaveBeenCalledOnce();
+  });
+
+  it('puede mostrarse sin botón', async () => {
+    const { raiz } = await crear('vacio', false);
+
+    expect(raiz.querySelector('h3')).not.toBeNull();
+    expect(raiz.querySelector('button')).toBeNull();
+  });
+});
