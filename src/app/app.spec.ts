@@ -4,7 +4,7 @@ import {
   DeferBlockState,
   TestBed,
 } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { DATASET_DE_PRUEBA } from './core/wifi/wifi.fixtures';
 import { WifiRepository } from './core/wifi/wifi.repository';
@@ -92,6 +92,18 @@ describe('App (shell)', () => {
     await fixture.whenStable();
 
     expect(motor.mapas[0]?.mostrar.mock.calls.at(-1)?.[0].features.length).toBe(3);
+  });
+
+  it('con filtro entrega y encuadra solo los sitios de la alcaldía', async () => {
+    await crearApp();
+    await TestBed.inject(Router).navigateByUrl('/?alcaldia=coyoacan');
+    const [bloque] = await fixture.getDeferBlocks();
+
+    await bloque?.render(DeferBlockState.Complete);
+    await fixture.whenStable();
+
+    expect(motor.mapas[0]?.mostrar.mock.calls.at(-1)?.[0].features.length).toBe(1);
+    expect(motor.mapas[0]?.encuadrar).toHaveBeenLastCalledWith([-99.16, 19.35, -99.16, 19.35]);
   });
 
   it('incluye la barra superior y la navegación inferior', async () => {
