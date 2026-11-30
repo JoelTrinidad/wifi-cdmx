@@ -1,6 +1,11 @@
 <nav class="nav superficie-clara" aria-label="Secciones">
   @for (seccion of secciones; track seccion.ruta) {
-    <a [routerLink]="seccion.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page">
+    <a
+      [routerLink]="seccion.ruta"
+      [state]="{ enfocarPanel: true }"
+      routerLinkActive="activa"
+      ariaCurrentWhenActive="page"
+    >
       @switch (seccion.icono) {
         @case ('mapa') {
           <svg

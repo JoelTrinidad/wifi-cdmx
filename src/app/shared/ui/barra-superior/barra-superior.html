@@ -2,7 +2,12 @@
   <h1 class="barra__nombre">Wi-Fi CDMX</h1>
   <nav class="barra__menu" aria-label="Secciones">
     @for (seccion of secciones; track seccion.ruta) {
-      <a [routerLink]="seccion.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page">
+      <a
+        [routerLink]="seccion.ruta"
+        [state]="{ enfocarPanel: true }"
+        routerLinkActive="activa"
+        ariaCurrentWhenActive="page"
+      >
         {{ seccion.nombre }}
       </a>
     }

@@ -49,6 +49,50 @@ npm run lint  # ESLint con angular-eslint, incluidas reglas de accesibilidad en 
 npm run build # compilación de producción en dist/wifi-cdmx/browser
 ```
 
+## Arquitectura y dependencias
+
+La base es Angular 22 con componentes standalone, sin zone.js y con signals, en
+TypeScript estricto.
+
+```text
+src/
+├── app/
+│   ├── app.ts, app.html     # Shell: salto al panel, barra, panel con router-outlet,
+│   │                        # área del mapa y navegación inferior
+│   ├── app.routes.ts        # Rutas con carga diferida
+│   ├── features/            # Una carpeta por ruta: mapa, recomendacion, favoritos
+│   └── shared/ui/           # Componentes de presentación: barra-superior, nav-inferior
+├── styles.scss              # Tokens, reset, vidrio, foco, botón y tipografía
+└── styles/_medios.scss      # Punto de corte compartido por todos los estilos
+```
+
+- **Separación entre features:** una feature no importa a otra.
+- **`shared/ui/`:** recibe datos por inputs y no depende de servicios de datos.
+- **Estilos:** los comunes son globales. Así cada componente solo lleva lo suyo y queda
+  dentro del presupuesto de estilos por componente.
+
+Dependencias de desarrollo principales:
+
+| Dependencia                                | Para qué                                                |
+| ------------------------------------------ | ------------------------------------------------------- |
+| Vitest y jsdom                             | Pruebas unitarias con el builder de Angular             |
+| ESLint, angular-eslint y typescript-eslint | Lint de TypeScript y plantillas, incluida accesibilidad |
+| Prettier                                   | Formato                                                 |
+| firebase-tools                             | Despliegue en Firebase Hosting                          |
+
+## Estado y navegación
+
+| Ruta             | Vista         | Título del documento       |
+| ---------------- | ------------- | -------------------------- |
+| `/mapa`          | Mapa (inicio) | Mapa · Wi-Fi CDMX          |
+| `/recomendacion` | Recomendación | Recomendación · Wi-Fi CDMX |
+| `/favoritos`     | Favoritos     | Favoritos · Wi-Fi CDMX     |
+
+- **Redirecciones:** `/` y cualquier ruta desconocida llevan a `/mapa`.
+- **Carga diferida:** cada vista se carga con `loadComponent` en su propio fragmento.
+- **Foco:** al cambiar de sección desde la barra o la navegación inferior, el foco va al
+  `h2` de la vista nueva. La carga inicial y las navegaciones por código no lo mueven.
+
 ## Accesibilidad
 
 Meta: WCAG 2.2 AA.
