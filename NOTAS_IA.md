@@ -26,3 +26,20 @@ verdad de la interfaz en [DISENO.md](DISENO.md).
   - La carga diferida del mapa con `@defer`.
   - La atribución completa: mapa, datos y foto.
   - El rótulo de los puntos sueltos.
+
+## Base de la aplicación
+
+- **Qué se aceptó:** Claude Code propuso el shell accesible, los tokens globales, las
+  rutas con carga diferida y foco al encabezado, la configuración de Hosting y la forma
+  de implementar la CI.
+- **Cómo se verificó:** TDD (rojo confirmado antes de implementar), revisión en Chrome
+  sin interfaz de 320 a 1440 px y el emulador de Hosting.
+- **Qué se reescribió tras revisarlo:**
+  - El README quedó solo con secciones que ya tienen contenido, sin pendientes ni
+    referencias a etapas.
+  - Los comentarios del código siguen la guía de TypeScript de Google.
+  - ESLint pasó a un commit propio.
+- **Qué corrigió la IA al verificar:**
+  - En móvil el recuadro quedaba angosto porque el host conservaba
+    `place-items: center`.
+  - La regla de caché no cubría los hashes con minúsculas de los fragmentos diferidos.
