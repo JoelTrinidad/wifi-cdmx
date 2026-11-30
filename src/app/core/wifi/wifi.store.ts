@@ -25,9 +25,9 @@ export class WifiStore {
   );
 
   readonly estado = computed<EstadoDatos>(() => {
-    if (this.datos.error()) return 'error';
     const datos = this.cargados();
-    if (!datos) return 'cargando';
+    // Al reintentar, el error anterior sigue presente hasta que la carga termina.
+    if (!datos) return this.datos.error() && !this.datos.isLoading() ? 'error' : 'cargando';
     return datos.sites.length === 0 ? 'vacio' : 'listo';
   });
 

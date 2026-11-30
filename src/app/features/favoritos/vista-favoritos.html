@@ -1,15 +1,15 @@
-<h2 class="titulo" tabindex="-1">Favoritos</h2>
+<h2 #titulo class="titulo" tabindex="-1">Favoritos</h2>
 
 @if (favoritos.estado() === 'cargando') {
   <app-esqueleto-lista texto="Cargando favoritos…" [filas]="3" />
 } @else if (favoritos.estado() === 'error') {
-  <app-estado-panel tipo="error-favoritos" (accion)="favoritos.reintentarCarga()" />
+  <app-estado-panel tipo="error-favoritos" (accion)="reintentarFavoritos()" />
 } @else if (favoritos.estado() === 'vacio') {
   <app-estado-panel tipo="sin-favoritos" (accion)="irARecomendacion()" />
 } @else if (datos.estado() === 'cargando') {
   <app-esqueleto-lista texto="Cargando sitios…" [filas]="3" />
 } @else if (datos.estado() === 'error') {
-  <app-estado-panel tipo="error-datos" (accion)="datos.reintentar()" />
+  <app-estado-panel tipo="error-datos" (accion)="reintentarDatos()" />
 } @else {
   <p class="nota secundario">Tus favoritos se guardan en este navegador.</p>
   @if (lista.origen()) {

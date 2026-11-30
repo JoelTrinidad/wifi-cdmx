@@ -252,8 +252,9 @@ permiten reconocer un favorito cuyo sitio ya no esté en los datos.
 - **`VistaStore`:** la sección activa y, en móvil, si se ve el mapa o la lista. Ocultar el
   mapa es solo CSS: no se destruye.
 - **Estados en pantalla:** esqueleto mientras carga; mensaje de error con «Reintentar»
-  (`role="alert"`) y mensaje de lista vacía (`role="status"`). Si un favorito no se puede
-  guardar o quitar, un aviso al pie de la lista permite reintentar o cerrar.
+  (`role="alert"`) y mensaje de lista vacía (`role="status"`). Al reintentar se vuelve a
+  mostrar la carga. Si un favorito no se puede guardar o quitar, un aviso al pie de la
+  lista permite reintentar o cerrar.
 
 **Mapa:** [`app-mapa`](src/app/shared/ui/mapa/mapa.ts) se crea una sola vez en el shell,
 recibe por inputs los puntos, el encuadre, los marcadores, el origen y la selección, y
@@ -325,6 +326,8 @@ Meta: WCAG 2.2 AA.
 - **Favoritos:** la estrella es un botón con `aria-pressed` cuyo nombre incluye el sitio
   y su número; además del color, cambia de contorno a rellena. Cada cambio se anuncia.
   Mientras no se puede usar sigue enfocable, con `aria-disabled` y el motivo.
+- **Reintentar:** como el aviso desaparece con su botón, el foco pasa al encabezado de
+  lo que se vuelve a cargar o, en el mapa, a su región.
 - **Foco en favoritos:** al quitar uno, pasa a la estrella que ocupa su lugar. El aviso
   de error no se cierra solo ni tapa la estrella, y al cerrarlo el foco regresa a ella.
 - **Selección:** se indica con borde, número relleno y el texto «Seleccionado», no solo

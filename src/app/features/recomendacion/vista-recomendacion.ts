@@ -54,6 +54,7 @@ export class VistaRecomendacion {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly selector = viewChild(SelectorAlcaldia);
   private readonly boton = viewChild(BotonUbicacion);
+  private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly encabezado = viewChild<ElementRef<HTMLElement>>('encabezado');
 
   protected readonly nombreAlcaldia = computed(() => {
@@ -108,6 +109,18 @@ export class VistaRecomendacion {
     this.recomendacion.irA(pagina);
     // La lista nueva empieza arriba: el foco va a su encabezado.
     afterNextRender(() => this.encabezado()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  // El aviso de una carga fallida desaparece con su botón enfocado: el foco pasa al
+  // encabezado de lo que se está volviendo a cargar.
+  protected reintentarDatos(): void {
+    this.datos.reintentar();
+    this.titulo().nativeElement.focus();
+  }
+
+  protected reintentarFavoritos(): void {
+    this.favoritos.reintentarCarga();
+    this.encabezado()?.nativeElement.focus();
   }
 
   protected reintentarFavorito(fallo: CambioFallido): void {
